@@ -39,7 +39,7 @@ def dimstyle(doc, scale):
         ds = doc.dimstyles.add(name)
         ds.dxf.dimtxsty = STYLE
         ds.dxf.dimscale = scale
-        ds.dxf.dimtxt = 2.2
+        ds.dxf.dimtxt = 1.8
         ds.dxf.dimasz = 1.6
         ds.dxf.dimexe = 1.0
         ds.dxf.dimexo = 1.0
@@ -70,11 +70,11 @@ def dim(sp, p1, p2, off, scale, horizontal=True, text=None, layer="AR_DIMENSIONS
     return d
 
 
-def chain(sp, coords, fixed, off, scale, horizontal=True):
+def chain(sp, coords, fixed, off, scale, horizontal=True, min_seg=0):
     """Dimension chain through sorted coords; fixed = other coordinate of measured points."""
     cs = sorted(set(round(c, 3) for c in coords))
     for a, b in zip(cs[:-1], cs[1:]):
-        if b - a < 1e-6:
+        if b - a < 1e-6 or b - a < min_seg:
             continue
         if horizontal:
             dim(sp, (a, fixed), (b, fixed), off, scale, True)
@@ -82,8 +82,9 @@ def chain(sp, coords, fixed, off, scale, horizontal=True):
             dim(sp, (fixed, a), (fixed, b), off, scale, False)
 
 
-def line(sp, p1, p2, layer="AR_THIN", lt=None, lw=None, color=None):
+def line(sp, p1, p2, layer="AR_THIN", lt=None, lw=None, color=None, ltscale=None):
     a = {"layer": layer}
+    if ltscale: a["ltscale"] = ltscale
     if lt: a["linetype"] = lt
     if lw is not None: a["lineweight"] = lw
     if color is not None: a["color"] = color

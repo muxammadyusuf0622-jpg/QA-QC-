@@ -267,3 +267,21 @@ OPTIONS.append(dict(
     rate=dict(pg=8, routes=6, house=1, stage2=4, cost=4)))
 
 WEIGHTS = dict(cap=0.25, norm=0.20, pg=0.15, routes=0.10, house=0.15, stage2=0.10, cost=0.05)
+
+# ---- V8 is the winner: its site geometry is taken from the АР model (single source of truth) ----
+import model as _M
+for _o in OPTIONS:
+    if _o["id"] == 8:
+        _r = dict(_M.SITE["bld"])
+        _o["bld"][0]["r"] = _r["S"]; _o["bld"][1]["r"] = _r["H"]; _o["bld"][2]["r"] = _r["G"]
+        _o["zones"] = list(_M.SITE["zones"])
+        _ga = _M.rooms("G", 1, "group")[0]["area"]
+        for _g in _o["groups"]:
+            _g["area"] = _ga
+        for _k in ("cons", "need50", "pros", "risks", "strategy"):
+            _s = _o[_k]
+            for _a, _b in (("148 м²", "144 м²"), ("90,9 м²", "90,2 м²"), ("запас 6,9 %", "запас 6,2 %"), ("на 28 мест", "на 27 мест"), ("вместимость 28", "вместимость 27"),
+                           ("14+14", "14+13"), ("дом 52 м²", "дом 58 м²"), ("запас 4,6 %", "запас 4,7 % к норме 137,5")):
+                _s = _s.replace(_a, _b)
+            _o[_k] = _s
+        _o["devs"] = [("Одна площадка 144 м² двумя группами по графику (каждой группе ≥ 5,7 м²/реб. в свою смену) — согласование СЭС", 1)]
