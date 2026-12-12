@@ -237,7 +237,7 @@ def make_layout(doc, name, title_lines, sheet_no, n_sheets, scale_txt, project="
     text(lay, project, (x0 + 125, y0 + 37.5), h=2.6)
     tl = title_lines if isinstance(title_lines, (list, tuple)) else [title_lines]
     tl = [t for t in tl if t]
-    hh = 3.2 if len(tl) == 1 else (2.6 if len(tl) == 2 else 2.1)
+    hh = (3.2 if len(tl[0]) <= 27 else 2.6) if len(tl) == 1 else (2.6 if len(tl) == 2 else 2.1)
     for i, t in enumerate(tl[:4]):
         text(lay, t, (x0 + 100, y0 + 22.5 + (len(tl) - 1) * hh * 0.75 - hh * 1.5 * i), h=hh)
     text(lay, "Китабский р-н, Кашкадарьинская обл.", (x0 + 100, y0 + 7.5), h=2.2)
