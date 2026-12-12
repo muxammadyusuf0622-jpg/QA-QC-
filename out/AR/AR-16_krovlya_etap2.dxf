@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461387.715520833
+2461387.7164930557
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461387.715520833
+2461387.7164930557
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{8AEF94DC-E8F1-45B3-8806-EA5A0DADB376}
+{9CA51431-151A-4B03-AF72-A1CB599C14DF}
   9
 $VERSIONGUID
   2
-{A2BA0770-6DB6-461B-8612-9ECA04D886AB}
+{CD518325-AFC2-499C-BDE8-235DCC12E79D}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -10265,7 +10265,7 @@ AcDbText
  40
 1.8
   1
-Этап 2: над площадкой и маршем наружной лестницы — лёгкий навес (пунктир). Кровля дома
+Этап 2: над площадкой и маршем наружной лестницы — лёгкий навес (контур). Кровля дома
   7
 GOST
  41
@@ -10341,7 +10341,7 @@ AcDbText
  40
 1.8
   1
-Пунктир — граница участка 20 × 30 м. Отметки конька и карниза — от уровня 0,000.
+Наружный контур — граница участка 20 × 30 м. Отметки конька и карниза — от уровня 0,000.
   7
 GOST
  41
@@ -11363,7 +11363,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T17:10:21.523425+00:00
+1.4.5 @ 2026-12-12T17:11:45.499874+00:00
   0
 DICTIONARYVAR
   5
@@ -11375,7 +11375,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T17:10:21.532571+00:00
+1.4.5 @ 2026-12-12T17:11:45.509004+00:00
   0
 ENDSEC
   0
