@@ -517,7 +517,7 @@ def draw_facade(sp, view, stage, off=(0, 0), sc=100):
         pline(sp, [(-27800 + ox, 3450 + 2600 + oy), (-(xt - nt * e["tread"]) + ox, 2700 + GR + oy)], "AR_ROOF")
         for x in (27650, xt, xt - 12 * e["tread"]):
             line(sp, (-x + ox, GR + oy), (-x + ox, 3450 - (0 if x >= xt else 12 * e["riser"]) + oy), "AR_STAIRS")
-        text(sp, "наружная лестница с навесом", (-23300 + ox, 6250 + oy), h=1.6 * sc)
+        text(sp, "нар. лестница, навес", (-22900 + ox, 3300 + oy), h=1.4 * sc)
     # level marks on the right
     marks = sorted(set([GR, 0.0] + [slab_top(b, stage) for b in M.BLOCKS] + [roof_hi(b, stage) + 300 for b in ("G", "H")]))
     marks = thin_marks(marks, 4.2 * sc)
@@ -646,7 +646,8 @@ def draw_section(sp, axis, coord, blocks, stage, off=(0, 0), sc=100, name="1-1")
         zs = [GR, 0]
         for fl in range(1, n + 1):
             zs += [floor_z(b, fl), floor_z(b, fl) + clear, floor_z(b, fl) + clear + 220]
-        chain(sp, [z + oy for z in zs], u0 + ox, u0 - 900 + ox, sc, False, min_seg=100)
+        if u0 == umin:
+            chain(sp, [z + oy for z in zs], u0 + ox, u0 - 900 + ox, sc, False, min_seg=200)
     line(sp, (umin - 2500 + ox, GR + oy), (umin + ox, GR + oy), "AR_WALLS_BEARING", lw=70)
     line(sp, (umax + ox, GR + oy), (umax + 3500 + ox, GR + oy), "AR_WALLS_BEARING", lw=70)
     zs = sorted(set([GR, 0.0] + [v for b in blocks for v in ([floor_z(b, f) for f in range(1, nfl(b, stage) + 1)] +
