@@ -84,7 +84,7 @@ def draw_opening(sp, o, off, sc, marks=True):
     elif t == "arch":
         for c in (c0, c1):
             line(sp, P(c, a0), P(c, a1), "AR_OPENINGS", lt="DASH")
-    if marks and o["typ"] != "arch" or (marks and o["typ"] == "arch" and o["c1"] - o["c0"] == M.T and o["b"] == "G" and o["a1"] - o["a0"] > 1500):
+    if marks:
         br = M.BLOCKS[o["b"]]["r"]
         lo, hi = (br[0], br[2]) if v else (br[1], br[3])
         if c0 == lo:
@@ -132,7 +132,7 @@ def draw_stairs(sp, fl, off, sc, stage):
     if stage == 2:
         x_top = e["x_top"]
         lt = "DASH" if fl == 1 else None
-        rect(sp, x_top + ox, 10140 + oy, 27700 + ox, 11440 + oy, "AR_STAIRS", lt=lt)
+        rect(sp, x_top + ox, 10140 + oy, 27700 + ox, 11740 + oy, "AR_STAIRS", lt=lt)
         n = e["risers"] - 1
         for i in range(n + 1):
             x = x_top - i * e["tread"]
@@ -267,7 +267,7 @@ def room_labels(sp, blocks, fl, off, sc, full=True, pos=None):
         w, h = big[2] - big[0], big[3] - big[1]
         num = str(r["num"])
         rr = 2.6 * sc
-        small = min(w, h) < 13 * sc
+        small = min(w, h) < 7.5 * sc
         yc = cy if small else cy + 1.6 * sc
         sp.add_circle((cx + ox, yc + oy), rr, dxfattribs={"layer": "AR_TEXT"})
         text(sp, num, (cx + ox, yc + oy), h=(2.0 if len(num) < 3 else 1.7) * sc)
@@ -353,12 +353,12 @@ H_SIDES = {"H": dict(x="bottom", y="left", dx=["bottom"], dy=["left", "right"], 
 KG_INNER = [("h", 1800, [10510, 16430, 16810, 20810, 20930, 22730, 23110, 26010, 26130, 29030]),
             ("h", 8650, [10510, 16430, 16810, 22730, 23110, 29030]),
             ("v", 11700, [1380, 4380, 4760, 9760]),
-            ("v", 5000, [1380, 4280, 4380, 5880, 6260, 8500, 8600, 10860]),
-            ("h", 6700, [2880, 9700]), ("h", 10450, [2880, 4480, 4580, 6500, 6600, 9700]), ("v", 3000, [8600, 9800, 9900, 10860]),
+            ("v", 5750, [1380, 4280, 4380, 5880, 6260, 8500, 8600, 10860]),
+            ("h", 6700, [2880, 9700]), ("h", 10720, [2880, 4480, 4580, 6500, 6600, 9700]), ("v", 4300, [8600, 9800, 9900, 10860]),
             ("h", 4480, [2880, 4480, 4600, 9700])]
 KG_INNER2 = KG_INNER[:3] + [("v", 4250, [1380, 4280, 4380, 5880, 6260, 8450, 8570, 10860]), ("h", 10450, [2880, 7000, 7120, 8320, 8440, 9700]),
                             ("h", 1800, [2880, 3680, 3800, 9700])]
-KG_POS1 = {108: (7700, 5400), 111: (7600, 7500), 114: (5540, 9500), 112: (3680, 9200), 113: (3680, 10380), 110: (3900, 2900), 109: (9000, 3000),
+KG_POS1 = {108: (7700, 5400), 111: (7600, 7500), 114: (5540, 9500), 112: (3500, 9250), 113: (3500, 10280), 110: (3900, 2900), 109: (9000, 3000),
            107: (3680, 5480), 101: (13550, 7300), 102: (12400, 3750), 103: (18810, 3100), 104: (21830, 3100), 105: (24560, 3100), 106: (27580, 3100)}
 KG_POS2 = {207: (7300, 5350), 208: (9000, 3000), 209: (3450, 3800), 210: (5300, 7050), 211: (5700, 9850), 212: (7720, 9300), 213: (9070, 7500), 214: (9070, 9900),
            201: (13550, 7300), 202: (12400, 3750), 203: (18810, 3100), 204: (21830, 3100), 205: (24560, 3100), 206: (27580, 3100)}
@@ -519,8 +519,9 @@ def draw_facade(sp, view, stage, off=(0, 0), sc=100):
             line(sp, (-x + ox, GR + oy), (-x + ox, 3450 - (0 if x >= xt else 12 * e["riser"]) + oy), "AR_STAIRS")
         text(sp, "нар. лестница, навес", (-22900 + ox, 3300 + oy), h=1.4 * sc)
     # level marks on the right
-    marks = sorted(set([GR, 0.0] + [slab_top(b, stage) for b in M.BLOCKS] + [roof_hi(b, stage) + 300 for b in ("G", "H")]))
-    marks = thin_marks(marks, 4.2 * sc)
+    marks = thin_marks([0.0, slab_top("G", stage), roof_hi("G", stage) + 300, roof_hi("H", stage) + 300], 3.0 * sc, prio=(0.0, slab_top("G", stage)))
+    line(sp, (umin - 2900 + ox, GR + oy), (umin - 600 + ox, GR + oy), "AR_THIN")
+    level_mark(sp, (umin - 1200 + ox, GR + oy), GR / 1000, s=sc, h=2.0, left=True)
     for z in marks:
         line(sp, (umax + 500 + ox, z + oy), (umax + 2600 + ox, z + oy), "AR_THIN")
         level_mark(sp, (umax + 2000 + ox, z + oy), z / 1000, s=sc, h=2.0)
@@ -639,7 +640,9 @@ def draw_section(sp, axis, coord, blocks, stage, off=(0, 0), sc=100, name="1-1")
         # axes under the section
         for lab, a in (M.AXES[b]["x"] if axis == "x" else M.AXES[b]["y"]):
             line(sp, (a + ox, GR - 2800 + oy), (a + ox, GR - 3600 + oy), "AR_AXES")
-            axis_bubble(sp, (a + ox, GR - 3600 - 3.5 * sc + oy), lab, 3.5 * sc, h=2.4 * sc)
+            axis_bubble(sp, (a + ox, GR - 3600 - (3.5 + (7.2 if lab == "3" else 0)) * sc + oy), lab, 3.5 * sc, h=2.4 * sc)
+            if lab == "3":
+                line(sp, (a + ox, GR - 3600 + oy), (a + ox, GR - 3600 - 7.2 * sc + oy), "AR_AXES")
         axs = [a for _, a in (M.AXES[b]["x"] if axis == "x" else M.AXES[b]["y"])]
         chain(sp, [a + ox for a in axs], GR - 2800 + oy, GR - 3100 + oy, sc, True)
         # height chain on the left of each block

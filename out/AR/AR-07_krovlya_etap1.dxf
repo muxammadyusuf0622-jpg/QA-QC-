@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461387.666875
+2461387.6729166666
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461387.666875
+2461387.6729166666
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{A884631B-D75C-4DC4-9D56-82110AEA58CC}
+{564F2337-D105-48B0-97B4-BAA8AF56846C}
   9
 $VERSIONGUID
   2
-{5AA9FBCA-C96B-43C9-A1E2-548C40FC2FAB}
+{1E79A381-3E03-4EF4-B34D-7137B3A58723}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -9645,7 +9645,7 @@ AcDbText
  40
 1.8
   1
-Скаты: корпус G — к ЮВ (во двор ДОУ), блок S — к улице, дом — к ЮВ (в свой двор); на
+Скаты: корпус G — к ЮВ (во двор ДОУ), блок S — к улице, дом — к ЮВ (на свою полосу
   7
 GOST
  41
@@ -9683,7 +9683,7 @@ AcDbText
  40
 1.8
   1
-участки соседей сток не направляется.
+1,13 м с желобом); на участки соседей сток не направляется.
   7
 GOST
  41
@@ -11047,7 +11047,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T16:00:18.107414+00:00
+1.4.5 @ 2026-12-12T16:09:00.086266+00:00
   0
 DICTIONARYVAR
   5
@@ -11059,7 +11059,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T16:00:18.116344+00:00
+1.4.5 @ 2026-12-12T16:09:00.095056+00:00
   0
 ENDSEC
   0
