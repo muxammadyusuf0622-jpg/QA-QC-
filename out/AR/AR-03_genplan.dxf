@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461387.7068518517
+2461387.715324074
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461387.7068518517
+2461387.715324074
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{B2D49DD3-673D-4AEE-A267-4C606F432998}
+{C8C4E3CB-A55E-4512-A07F-4822347515A1}
   9
 $VERSIONGUID
   2
-{D5226D7C-B0FE-4B98-B760-0C9B30B450FF}
+{16F8FE67-2866-4F34-9834-BD7732818238}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -7409,7 +7409,7 @@ DASH
 370
 50
  48
-37.5
+225.0
 100
 AcDbPolyline
  90
@@ -11567,7 +11567,7 @@ AcDbEntity
   8
 AR_HATCH
  62
-254
+253
 100
 AcDbHatch
  10
@@ -11681,7 +11681,7 @@ AcDbText
  40
 270.0
   1
-1 эт.; 75,8 м²
+1→2 эт.; 75,8 м²
   7
 GOST
  41
@@ -13037,7 +13037,7 @@ DASH
  62
 5
  48
-37.5
+225.0
 100
 AcDbPolyline
  90
@@ -14371,7 +14371,7 @@ AR_SITE
   6
 DASH
  48
-30.0
+180.0
 100
 AcDbPolyline
  90
@@ -14399,7 +14399,7 @@ AR_SITE
   6
 DASHDOT
  48
-30.0
+180.0
 100
 AcDbPolyline
  90
@@ -16853,7 +16853,7 @@ AcDbText
  40
 2.6
   1
-Жилой дом и ДОУ (ДХШ) на 50 мест, Китабский р-н
+Жилой дом и ДОУ (ДХШ) на 2 группы, Китабский р-н
   7
 GOST
  41
@@ -19627,7 +19627,7 @@ AcDbText
  40
 1.7
   1
-9,6 ч.
+9,3 ч.
   7
 GOST
  41
@@ -21295,7 +21295,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T16:57:52.769031+00:00
+1.4.5 @ 2026-12-12T17:10:04.040383+00:00
   0
 DICTIONARYVAR
   5
@@ -21307,7 +21307,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T16:57:52.789061+00:00
+1.4.5 @ 2026-12-12T17:10:04.058257+00:00
   0
 ENDSEC
   0

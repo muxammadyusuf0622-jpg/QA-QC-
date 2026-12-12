@@ -144,8 +144,8 @@ def draw_stairs(sp, fl, off, sc, stage):
         xm = (e["x0"] + e["x1"]) / 2
         pline(sp, [(e["x0"] - 150 + ox, yb + 130 + oy), (xm - 120 + ox, yb + 130 + oy), (xm - 40 + ox, yb + 330 + oy), (xm + 40 + ox, yb - 70 + oy),
                    (xm + 120 + ox, yb + 130 + oy), (e["x1"] + 150 + ox, yb + 130 + oy)], "AR_STAIRS")
-        text(sp, "наружная лестница (этап 2), вниз во двор: 25×150, b = 1,0 м — см. листы 3, 24" if fl == 2 else
-             "площадка наружной лестницы на отм. +3,450 (пунктир) — см. лист 13", (30250 + ox, 11000 + oy), h=1.5 * sc, layer="AR_STAIRS", align="MIDDLE_LEFT")
+        text(sp, "нар. лестница (этап 2) — л. 3, 24" if fl == 2 else
+             "площадка нар. лестницы +3,450 — л. 13", (30250 + ox, 11000 + oy), h=1.5 * sc, layer="AR_STAIRS", align="MIDDLE_LEFT")
 
 
 def draw_house_stair(sp, fl, off, sc, stage):
@@ -166,7 +166,7 @@ def draw_house_stair(sp, fl, off, sc, stage):
     if fl == 1:
         pline(sp, [(xa + 450 + ox, ym - 100 + oy), (xa + 200 + ox, ym + oy), (xa + 450 + ox, ym + 100 + oy)], "AR_STAIRS")
     else:
-        pline(sp, [(xb - 100 + ox, ym - 100 + oy), (xb + 150 + ox, ym + oy), (xb - 100 + ox, ym + 100 + oy)], "AR_STAIRS")
+        pline(sp, [(xa + 450 + ox, ym - 100 + oy), (xa + 200 + ox, ym + oy), (xa + 450 + ox, ym + 100 + oy)], "AR_STAIRS")
     text(sp, ("вверх" if fl == 1 else "вниз") + ("; этап 2" if stage == 1 else ""), (h["x_land"][0] + 450 + ox, ym + 250 + oy), h=1.6 * sc, layer="AR_STAIRS")
     text(sp, "18×172; 240", ((xa + xb) / 2 + ox, h["y1"][1] + 50 + oy), h=1.3 * sc, layer="AR_STAIRS")
 

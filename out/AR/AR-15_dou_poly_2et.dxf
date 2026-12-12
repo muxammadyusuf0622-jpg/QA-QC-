@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461387.7070717593
+2461387.715509259
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461387.7070717593
+2461387.715509259
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{4FD32696-F825-46CB-8645-6BFE46A1C9EB}
+{5D11CD52-3C4F-4228-B555-54E73B435972}
   9
 $VERSIONGUID
   2
-{8083F514-BD0C-4682-8D46-4DE645860D42}
+{4407D139-435C-4BEE-BA75-6A07741C780C}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -14957,7 +14957,7 @@ AcDbText
  40
 150.0
   1
-наружная лестница (этап 2), вниз во двор: 25×150, b = 1,0 м — см. листы 3, 24
+нар. лестница (этап 2) — л. 3, 24
   7
 GOST
  41
@@ -14985,7 +14985,7 @@ AR_THIN
   6
 DASH
  48
-16.666666666666668
+100.0
 100
 AcDbPolyline
  90
@@ -19875,7 +19875,7 @@ AR_AXES
   6
 AXIS
  48
-12.5
+75.0
 100
 AcDbLine
  10
@@ -19963,7 +19963,7 @@ AR_AXES
   6
 AXIS
  48
-12.5
+75.0
 100
 AcDbLine
  10
@@ -20051,7 +20051,7 @@ AR_AXES
   6
 AXIS
  48
-12.5
+75.0
 100
 AcDbLine
  10
@@ -20139,7 +20139,7 @@ AR_AXES
   6
 AXIS
  48
-12.5
+75.0
 100
 AcDbLine
  10
@@ -20227,7 +20227,7 @@ AR_AXES
   6
 AXIS
  48
-12.5
+75.0
 100
 AcDbLine
  10
@@ -20315,7 +20315,7 @@ AR_AXES
   6
 AXIS
  48
-12.5
+75.0
 100
 AcDbLine
  10
@@ -20403,7 +20403,7 @@ AR_AXES
   6
 AXIS
  48
-12.5
+75.0
 100
 AcDbLine
  10
@@ -20491,7 +20491,7 @@ AR_AXES
   6
 AXIS
  48
-12.5
+75.0
 100
 AcDbLine
  10
@@ -20579,7 +20579,7 @@ AR_AXES
   6
 AXIS
  48
-12.5
+75.0
 100
 AcDbLine
  10
@@ -20667,7 +20667,7 @@ AR_AXES
   6
 AXIS
  48
-12.5
+75.0
 100
 AcDbLine
  10
@@ -20755,7 +20755,7 @@ AR_AXES
   6
 AXIS
  48
-12.5
+75.0
 100
 AcDbLine
  10
@@ -20843,7 +20843,7 @@ AR_AXES
   6
 AXIS
  48
-12.5
+75.0
 100
 AcDbLine
  10
@@ -21813,7 +21813,7 @@ AcDbText
  40
 2.6
   1
-Жилой дом и ДОУ (ДХШ) на 50 мест, Китабский р-н
+Жилой дом и ДОУ (ДХШ) на 2 группы, Китабский р-н
   7
 GOST
  41
@@ -24953,7 +24953,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T16:58:11.556978+00:00
+1.4.5 @ 2026-12-12T17:10:20.604306+00:00
   0
 DICTIONARYVAR
   5
@@ -24965,7 +24965,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T16:58:11.589798+00:00
+1.4.5 @ 2026-12-12T17:10:20.628380+00:00
   0
 ENDSEC
   0

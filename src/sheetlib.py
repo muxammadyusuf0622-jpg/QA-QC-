@@ -84,7 +84,7 @@ def chain(sp, coords, fixed, off, scale, horizontal=True, min_seg=0):
 
 def line(sp, p1, p2, layer="AR_THIN", lt=None, lw=None, color=None, ltscale=None):
     a = {"layer": layer}
-    if ltscale: a["ltscale"] = ltscale
+    if ltscale: a["ltscale"] = ltscale * 6
     if lt: a["linetype"] = lt
     if lw is not None: a["lineweight"] = lw
     if color is not None: a["color"] = color
@@ -96,7 +96,7 @@ def pline(sp, pts, layer="AR_THIN", close=False, lt=None, lw=None, color=None, l
     if lt: a["linetype"] = lt
     if lw is not None: a["lineweight"] = lw
     if color is not None: a["color"] = color
-    if ltscale: a["ltscale"] = ltscale
+    if ltscale: a["ltscale"] = ltscale * 6
     return sp.add_lwpolyline(pts, close=close, dxfattribs=a)
 
 
@@ -204,7 +204,7 @@ def axis_bubble(sp, p, label, r, h=None):
     text(sp, label, p, h=h or r * 1.0, layer="AR_AXES")
 
 
-def make_layout(doc, name, title_lines, sheet_no, n_sheets, scale_txt, project="Жилой дом и ДОУ (ДХШ) на 50 мест, Китабский р-н", stage="РП", mark="АР", code="KDX-2026"):
+def make_layout(doc, name, title_lines, sheet_no, n_sheets, scale_txt, project="Жилой дом и ДОУ (ДХШ) на 2 группы, Китабский р-н", stage="РП", mark="АР", code="KDX-2026"):
     """A3 landscape paperspace layout with GOST-like frame and title block (форма 1, 185x55)."""
     if name in doc.layouts:
         lay = doc.layouts.get(name)

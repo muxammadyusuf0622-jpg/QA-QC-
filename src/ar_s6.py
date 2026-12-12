@@ -222,7 +222,7 @@ def stair_section(sp, off, sc=50):
 
 
 def esc_stair(sp, off, sc=50):
-    """Elevation (looking from NE, horizontal = site Y) and plan of the external escape stair at the SW fence."""
+    """Elevation (looking from SW, horizontal = site Y) and plan of the external escape stair at the SW fence."""
     o = off
     e = M.ESC; r = e["riser"]; t = e["tread"]; n = e["risers"]
     y0 = e["y_top"]; ye = y0 + (n - 1) * t; L = e["landing"]; zt = 3450
@@ -297,7 +297,7 @@ def s24(o):
     add_viewport(lay, (112, 132), (180, 84), (6300, -20000 + 2700), 50)
     text(lay, "План на отм. +3,450, М 1:50", (112, 177), h=3.0)
     add_viewport(lay, (306, 238), (212, 92), (13600, -50000 + 2650), 100)
-    text(lay, "Узел 5. Наружная эвакуационная лестница (этап 2). Вид с СВ, М 1:100", (306, 288), h=3.0)
+    text(lay, "Узел 5. Наружная эвакуационная лестница (этап 2). Вид с ЮЗ, М 1:100", (306, 288), h=3.0)
     add_viewport(lay, (318, 122), (150, 114), (27300 - 15500, 13500 - 74000), 100)
     text(lay, "План лестницы, М 1:100", (318, 184), h=3.0)
     ptext(lay, ["Узел 4: лестница двухмаршевая, ж/б марши и площадки (по КЖ), 24 подступенка 143,75 мм, проступь 280 мм, ширина маршей 1,40 м,",

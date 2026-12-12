@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Sheets 1-3: общие данные, решения и проверки, генплан."""
 from ar_common import *
+import re
 
 
 def s01(o):
@@ -51,7 +52,7 @@ def s02(o):
     C = all_checks(o); cp = M.capacities(); s1, s2 = cp["stage1"], cp["stage2"]
     rows = [["Требование", "Требуется", "По проекту", "Запас, %", "Итог"]]
     for c in C:
-        rows.append([c["requirement"], c["required"].replace(".", ","), c["drawn"].replace(".", ","), fm(c["reserve_pct"], 1), "вып." if c["ok"] else "НЕТ"])
+        rows.append([c["requirement"], re.sub(r"(\d)\.(\d)", r"\1,\2", c["required"]), re.sub(r"(\d)\.(\d)", r"\1,\2", c["drawn"]), fm(c["reserve_pct"], 1), "вып." if c["ok"] else "НЕТ"])
     table(lay, 24, 281, [122, 22, 34, 13, 10], rows, rowh=4.3, h=1.6, aligns=["L", "C", "C", "C", "C"], title="Таблица проверок (запас не менее 3 %)")
     ptext(lay, ["Запас 0,0 % — проверки типа «равно / количество», запас к ним не применяется."], 24, 281 - 4.3 * len(rows) - 3, 1.6)
     X = 237

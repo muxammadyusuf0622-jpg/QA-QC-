@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461387.7068055556
+2461387.715277778
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461387.7068055556
+2461387.715277778
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{198CD804-B3D7-4EA6-85DE-97D93E2E5C56}
+{8E0639FC-67B4-4629-B94D-E91A748AB956}
   9
 $VERSIONGUID
   2
-{5EBE872C-F327-4B75-B9D8-28C15C2E85D4}
+{854963B0-EC80-4A4E-8C37-D860561B7DE6}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -4555,7 +4555,7 @@ AcDbText
  40
 2.6
   1
-Жилой дом и ДОУ (ДХШ) на 50 мест, Китабский р-н
+Жилой дом и ДОУ (ДХШ) на 2 группы, Китабский р-н
   7
 GOST
  41
@@ -8641,7 +8641,7 @@ AcDbText
  40
 1.6
   1
-= 2 шт,
+= 2 шт.
   7
 GOST
  41
@@ -8681,7 +8681,7 @@ AcDbText
  40
 1.6
   1
-2 шт,
+2 шт.
   7
 GOST
  41
@@ -8865,7 +8865,7 @@ AcDbText
  40
 1.6
   1
-= 2 шт,
+= 2 шт.
   7
 GOST
  41
@@ -8905,7 +8905,7 @@ AcDbText
  40
 1.6
   1
-2 шт,
+2 шт.
   7
 GOST
  41
@@ -10209,7 +10209,7 @@ AcDbText
  40
 1.6
   1
-= 2 шт,
+= 2 шт.
   7
 GOST
  41
@@ -10249,7 +10249,7 @@ AcDbText
  40
 1.6
   1
-2 шт,
+2 шт.
   7
 GOST
  41
@@ -17153,7 +17153,7 @@ AcDbText
  40
 1.6
   1
-≤ 2 эт,
+≤ 2 эт.
   7
 GOST
  41
@@ -17193,7 +17193,7 @@ AcDbText
  40
 1.6
   1
-2 эт,
+2 эт.
   7
 GOST
  41
@@ -22203,7 +22203,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T16:57:48.843599+00:00
+1.4.5 @ 2026-12-12T17:10:00.405161+00:00
   0
 DICTIONARYVAR
   5
@@ -22215,7 +22215,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T16:57:48.860347+00:00
+1.4.5 @ 2026-12-12T17:10:00.419549+00:00
   0
 ENDSEC
   0
