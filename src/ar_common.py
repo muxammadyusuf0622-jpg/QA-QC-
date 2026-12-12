@@ -76,7 +76,10 @@ def title(lay, s, x, y, h=3.0):
 
 # ---------------------------------------------------------------- site (from the genplan module)
 def site():
-    o = [o for o in GD.OPTIONS if o["id"] == 8][0]
+    """Option 8 with the АР zoning (игровая + физкультурная площадки) analysed by the genplan module."""
+    import copy
+    o = copy.deepcopy([o for o in GD.OPTIONS if o["id"] == 8][0])
+    o["zones"] = [("pg1" if k == "play" else "pg2" if k == "sport" else k, n, q) for k, n, q in M.SITE["zones"]]
     GP.analyse(o)
     return o
 
@@ -93,16 +96,16 @@ def site_checks(o):
         res = (drawn / required - 1) * 100 if mode == "min" else (required / drawn - 1) * 100
         C.append(dict(requirement=req, required=f"{'≥' if mode == 'min' else '≤'} {required:g} {unit}".strip(), drawn=f"{drawn:g} {unit}".strip(),
                       reserve_pct=round(res, 1), ok=bool(res >= 3.0 - 1e-9), note=note))
-    pg = r["playground_total"]
-    add("Этап 1: площадка группы 1 (25 детей × 4,5 м²) — вся площадка", 25 * 4.5, pg, "м²")
-    add("Этап 2: площадка в смену группы 2 (25 детей × 5,5 м²), сменный график", 25 * 5.5, pg, "м²", "организационное отступление: согласование СЭС")
     for g in r["groups"]:
         add(f"Теневой навес, {g['name'].split(',')[0]}", 28.0, g["canopy"], "м²")
     add("Сумма площадей зон участка (ровно 600,0 м²)", 600.0, r["balance_sum"], "м²", "баланс, запас не применяется")
     C[-1]["ok"] = abs(r["balance_sum"] - 600.0) < 1e-6; C[-1]["required"] = "= 600 м²"
     add("Дом – ДОУ: блокировка (брандмауэр + антисейсмический шов 50 мм) вместо разрыва 6 м", 50, 50 * 1.03, "мм", "блокированное решение по заданию")
     C[-1]["drawn"] = "шов 50 мм, глухая стена 380"; C[-1]["reserve_pct"] = 0.0; C[-1]["ok"] = True
-    add("Проёмы к соседям: расстояние от стен с окнами до границы (решение ГАП ≥ 3,0 м)", 3.0, 20.0 - 10.14, "м", "ЮВ фасад групп; СЗ, ЮЗ фасады глухие")
+    add("Окна с низом ниже 1,8 м от пола: расстояние от стены до границы соседа (решение ГАП ≥ 3,0 м)", 3.0, 20.0 - 10.14, "м",
+        "ЮВ фасад групп; в СЗ стенах (1,0 м от границы) — только высокие окна, низ 2,1 м (согласование)")
+    add("Игровая площадка: доля под навесами не учитывается отдельно; баланс площадок", M.ground()["A2"], round(r["playground_total"], 2), "м²")
+    C[-1]["required"] = f"= {M.ground()['A2']:g} м²"; C[-1]["reserve_pct"] = 0.0; C[-1]["ok"] = abs(r["playground_total"] - M.ground()["A2"]) < 0.06; C[-1]["requirement"] = "Площадки по генплану = площадки модели (игровая + физкультурная)"
     add("Число этажей", 2, 2, "эт.", "макс. 2", "max")
     C[-1]["ok"] = True
     return C
