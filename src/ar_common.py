@@ -19,9 +19,9 @@ SHEETS = [
     (5, "dou_mebel_1et", ["ДОУ. План расстановки мебели", "и оборудования 1 этажа (этап 1)"], "1:100"),
     (6, "dou_poly_1et", ["ДОУ. План полов 1 этажа (этап 1)"], "1:100"),
     (7, "krovlya_etap1", ["План кровли ДОУ и дома (этап 1)"], "1:150"),
-    (8, "dom_plan", ["Жилой дом. План этажа"], "1:50"),
-    (9, "dom_mebel", ["Жилой дом. План расстановки мебели"], "1:50"),
-    (10, "dom_razrezy_poly", ["Жилой дом. Разрезы 3-3, 4-4.", "План полов"], "1:100"),
+    (8, "dom_plan", ["Жилой дом. План 1 этажа"], "1:50"),
+    (9, "dom_mebel", ["Жилой дом. План расстановки мебели", "1 этажа"], "1:50"),
+    (10, "dom_razrezy_poly", ["Жилой дом. Разрезы 3-3, 4-4 (этап 1).", "План полов 1 этажа"], "1:100"),
     (11, "fasady_etap1", ["Фасады (этап 1)"], "1:150"),
     (12, "dou_razrezy_etap1", ["ДОУ. Разрезы 1-1, 2-2 (этап 1)"], "1:100"),
     (13, "dou_plan_2et", ["ДОУ. План 2 этажа (этап 2)"], "1:100"),
@@ -36,6 +36,8 @@ SHEETS = [
     (22, "uzly_1_2", ["Узлы 1, 2: цоколь и отмостка;", "карниз и парапет"], "1:25; 1:30"),
     (23, "uzel_3", ["Узел 3: оконный проём", "(откос, подоконник, отлив)"], "1:10"),
     (24, "uzly_4_5", ["Узлы 4, 5: внутренняя лестница;", "наружная эвакуационная лестница"], "1:50"),
+    (25, "dom_plan_2et", ["Жилой дом. План 2 этажа (этап 2)"], "1:50"),
+    (26, "dom_razrezy_etap2", ["Жилой дом. Разрезы 3-3, 4-4 (этап 2).", "Мебель и полы 2 этажа"], "1:100"),
 ]
 N = len(SHEETS)
 
@@ -119,12 +121,13 @@ def tep(o):
     """Technical-economic indicators."""
     fp = {b: (d["r"][2] - d["r"][0]) * (d["r"][3] - d["r"][1]) / 1e6 for b, d in M.BLOCKS.items()}
     a = lambda b, fl: sum(r["area"] for r in M.rooms(b, fl))
-    kg1 = a(("S", "G"), 1); kg2 = a(("S", "G"), 2); h = a(("H",), 1)
-    liv = sum(r["area"] for r in M.rooms(("H",), 1) if r["cat"] in ("h_bed", "h_living"))
+    kg1 = a(("S", "G"), 1); kg2 = a(("S", "G"), 2); h = a(("H",), 1); h2 = a(("H",), 2)
+    liv = lambda fl: sum(r["area"] for r in M.rooms(("H",), fl) if r["cat"] in ("h_bed", "h_living"))
     vol = lambda b, st: fp[b] * (D.slab_top(b, st) - D.GR) / 1000
-    return dict(fp=fp, kg_fp=fp["S"] + fp["G"], kg1=kg1, kg2=kg2, house=h, living=liv,
-                vol_kg1=vol("S", 1) + vol("G", 1), vol_kg2=vol("S", 2) + vol("G", 2), vol_h=vol("H", 1),
-                cover=o["res"]["coverage_pct"], green=o["res"]["green_incl_yard_pct"], pg=o["res"]["playground_total"])
+    g = M.ground()
+    return dict(fp=fp, kg_fp=fp["S"] + fp["G"], kg1=kg1, kg2=kg2, house=h, house2=h2, living=liv(1), living2=liv(2),
+                vol_kg1=vol("S", 1) + vol("G", 1), vol_kg2=vol("S", 2) + vol("G", 2), vol_h=vol("H", 1), vol_h2=vol("H", 2),
+                cover=o["res"]["coverage_pct"], green=o["res"]["green_incl_yard_pct"], pg=g["A2"], play=g["play"], sport=g["sport"], pg1=g["A1"])
 
 
 DECISIONS = [
