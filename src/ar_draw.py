@@ -142,9 +142,9 @@ def draw_stairs(sp, fl, off, sc, stage):
             L(x_top - 200, 10790, x_top - n * e["tread"] + 300, 10790)
             xe = x_top - n * e["tread"] + 300
             pline(sp, [(xe + 250 + ox, 10690 + oy), (xe + ox, 10790 + oy), (xe + 250 + ox, 10890 + oy)], "AR_STAIRS")
-            text(sp, "наружная лестница, вниз; 25×150; b = 1200; навес", (23700 + ox, 11750 + oy), h=1.6 * sc, layer="AR_STAIRS")
+            text(sp, "наружная лестница, вниз; 25×150; b = 1200; навес", (23000 + ox, 11630 + oy), h=1.5 * sc, layer="AR_STAIRS")
         else:
-            text(sp, "наружная лестница со 2 эт. (над площадкой, пунктир)", (23700 + ox, 11750 + oy), h=1.5 * sc, layer="AR_STAIRS")
+            text(sp, "наружная лестница со 2 эт. (над площадкой, пунктир)", (23000 + ox, 11630 + oy), h=1.5 * sc, layer="AR_STAIRS")
 
 
 SYMB = {"wc": "У", "basin": "Р", "locker": "", "chair": "", "bed3": "К3"}
@@ -188,6 +188,10 @@ def draw_furniture(sp, blocks, fl, off, sc):
             text(sp, s, ((x0 + x1) / 2 + ox, (y0 + y1) / 2 + oy), h=th, rot=rot, layer=lay)
 
 
+def EX(sides, b, side):
+    return (sides[b].get("ex") or {}).get(side, 0)
+
+
 def draw_axes(sp, blocks, off, sc, sides):
     """sides: dict block -> dict(x='bottom'|'top'|None, y='left'|'right'|None)"""
     ox, oy = off
@@ -198,13 +202,14 @@ def draw_axes(sp, blocks, off, sc, sides):
         sx, sy = sides[b].get("x"), sides[b].get("y")
         for lab, x in M.AXES[b]["x"]:
             if not sx: continue
-            e2 = ext + (2.2 * r if (b == "G" and lab == "3") else 0)
+            e2 = ext + (2.2 * r if (b == "G" and lab == "3") else 0) + EX(sides, b, sx)
             ya, yb = (by0 - e2, by1 + 2 * sc) if sx == "bottom" else (by0 - 2 * sc, by1 + e2)
             line(sp, (x + ox, ya + oy), (x + ox, yb + oy), "AR_AXES", lt="AXIS", ltscale=sc / 8)
             axis_bubble(sp, (x + ox, (ya - r if sx == "bottom" else yb + r) + oy), lab, r, h=2.6 * sc)
         for lab, y in M.AXES[b]["y"]:
             if not sy: continue
-            xa, xb = (bx0 - ext, bx1 + 2 * sc) if sy == "left" else (bx0 - 2 * sc, bx1 + ext)
+            e3 = ext + EX(sides, b, sy)
+            xa, xb = (bx0 - e3, bx1 + 2 * sc) if sy == "left" else (bx0 - 2 * sc, bx1 + e3)
             line(sp, (xa + ox, y + oy), (xb + ox, y + oy), "AR_AXES", lt="AXIS", ltscale=sc / 8)
             axis_bubble(sp, ((xa - r if sy == "left" else xb + r) + ox, y + oy), lab, r, h=2.6 * sc)
 
@@ -223,8 +228,8 @@ def draw_dims(sp, blocks, fl, off, sc, sides):
         ax = [x for _, x in M.AXES[b]["x"]]; ay = [y for _, y in M.AXES[b]["y"]]
         for side in (sides[b].get("dx") or []):
             # chain of openings + axes along X on bottom/top
-            yb = by0 if side == "bottom" else by1
             k = -1 if side == "bottom" else 1
+            yb = (by0 if side == "bottom" else by1) + k * EX(sides, b, side)
             c0 = by0 if side == "bottom" else by1 - M.T
             pts = facade_pts(b, fl, "h", c0)
             if pts:
@@ -232,8 +237,8 @@ def draw_dims(sp, blocks, fl, off, sc, sides):
             chain(sp, [v + ox for v in ax], yb + oy, yb + oy + k * (d2 if pts else d1), sc, True)
             chain(sp, [bx0 + ox, bx1 + ox], yb + oy, yb + oy + k * ((d2 if pts else d1) + 6 * sc), sc, True)
         for side in (sides[b].get("dy") or []):
-            xb = bx0 if side == "left" else bx1
             k = -1 if side == "left" else 1
+            xb = (bx0 if side == "left" else bx1) + k * EX(sides, b, side)
             c0 = bx0 if side == "left" else bx1 - M.T
             pts = facade_pts(b, fl, "v", c0)
             if pts:
@@ -270,7 +275,7 @@ def room_labels(sp, blocks, fl, off, sc, full=True, pos=None):
             text(sp, fm(r["area"]), (cx + ox, cy + oy - 3.0 * sc), h=2.0 * sc)
             line(sp, (cx - 4 * sc + ox, cy - 4.5 * sc + oy), (cx + 4 * sc + ox, cy - 4.5 * sc + oy), "AR_TEXT")
         if full and w > 45 * sc and h > 30 * sc:
-            text(sp, r["name"], (cx + ox, cy + oy + 6.5 * sc), h=2.0 * sc)
+            text(sp, r["name"].split(" (")[0], (cx + ox, cy + oy + 6.5 * sc), h=2.0 * sc)
 
 
 def draw_plan(sp, blocks, fl, off=(0, 0), sc=100, stage=2, furniture=False, marks=True, dims=True, labels=True, sides=None,
@@ -342,22 +347,22 @@ def draw_plan(sp, blocks, fl, off=(0, 0), sc=100, stage=2, furniture=False, mark
         inner_dims(sp, inner, off, sc)
 
 
-KG_SIDES = {"S": dict(x="bottom", y="left", dx=["bottom"], dy=["left"]),
-            "G": dict(x="bottom", y="right", dx=["bottom", "top"], dy=["right"])}
-H_SIDES = {"H": dict(x="bottom", y="left", dx=["bottom"], dy=["left", "right"])}
+KG_SIDES = {"S": dict(x="bottom", y="left", dx=["bottom"], dy=["left"], ex={"left": 1400}),
+            "G": dict(x="bottom", y="right", dx=["bottom", "top"], dy=["right"], ex={"top": 1500})}
+H_SIDES = {"H": dict(x="bottom", y="left", dx=["bottom"], dy=["left", "right"], ex={"left": 1300, "right": 1100})}
 KG_INNER = [("h", 1800, [10510, 16430, 16810, 20810, 20930, 22730, 23110, 26010, 26130, 29030]),
-            ("h", 9250, [10510, 16430, 16810, 22730, 23110, 29030]),
-            ("v", 11000, [1380, 4380, 4760, 9760]),
+            ("h", 8650, [10510, 16430, 16810, 22730, 23110, 29030]),
+            ("v", 11700, [1380, 4380, 4760, 9760]),
             ("v", 5000, [1380, 4280, 4380, 5880, 6260, 8500, 8600, 10860]),
             ("h", 6700, [2880, 9700]), ("h", 10450, [2880, 4480, 4580, 6500, 6600, 9700]), ("v", 3000, [8600, 9800, 9900, 10860]),
-            ("h", 4800, [2880, 4480, 4600, 9700])]
-KG_INNER2 = KG_INNER[:3] + [("v", 6500, [1380, 4280, 4380, 5880, 6260, 8450, 8570, 10860]), ("h", 10450, [2880, 7000, 7120, 8320, 8440, 9700]),
+            ("h", 4480, [2880, 4480, 4600, 9700])]
+KG_INNER2 = KG_INNER[:3] + [("v", 4250, [1380, 4280, 4380, 5880, 6260, 8450, 8570, 10860]), ("h", 10450, [2880, 7000, 7120, 8320, 8440, 9700]),
                             ("h", 1800, [2880, 3820, 3940, 9700])]
-KG_POS1 = {108: (6700, 5330), 111: (7600, 7500), 114: (5540, 9500), 112: (3680, 9200), 113: (3680, 10380), 110: (3900, 2900), 109: (9000, 3000),
-           107: (3680, 5330), 101: (13470, 7000), 102: (13470, 3100), 103: (18810, 3100), 104: (21830, 3100), 105: (24560, 3100), 106: (27580, 3100)}
+KG_POS1 = {108: (6700, 5480), 111: (7600, 7500), 114: (5540, 9500), 112: (3680, 9200), 113: (3680, 10380), 110: (3900, 2900), 109: (9000, 3000),
+           107: (3680, 5480), 101: (13550, 7300), 102: (12400, 3750), 103: (18810, 3100), 104: (21830, 3100), 105: (24560, 3100), 106: (27580, 3100)}
 KG_POS2 = {207: (5500, 5330), 208: (9000, 3000), 209: (3350, 2800), 210: (4900, 7500), 211: (4900, 9600), 212: (7720, 9300), 213: (9070, 7500), 214: (9070, 9900),
-           201: (13470, 7000), 202: (13470, 3100), 203: (18810, 3100), 204: (21830, 3100), 205: (24560, 3100), 206: (27580, 3100)}
-H_INNER = [("h", 12300, [1880, 5600, 5980, 7880, 8000, 9200]), ("h", 18100, [1880, 5600, 5980, 11120]),
+           201: (13550, 7300), 202: (12400, 3750), 203: (18810, 3100), 204: (21830, 3100), 205: (24560, 3100), 206: (27580, 3100)}
+H_INNER = [("h", 11850, [1880, 5600, 5980, 7880, 8000, 9200]), ("h", 18100, [1880, 5600, 5980, 11120]),
            ("v", 2300, [11670, 13950, 14070, 15950, 16070, 18490]), ("v", 10700, [11670, 15160, 15280, 18490]), ("v", 6500, [11670, 13270, 13390, 15160])]
 H_POS = {1: (3740, 15250), 2: (3740, 13100), 3: (3740, 17400), 4: (6930, 14500), 5: (6930, 12700), 6: (9300, 14200), 7: (8600, 12250), 8: (8200, 16900)}
 
@@ -410,6 +415,8 @@ VIEWS = {  # name: (u-function, depth-function(block rect)->distance, wall ori, 
 
 def thin_marks(zs, dmin):
     out = []
+    if 0.0 in zs:
+        zs = [z for z in zs if z == 0.0 or abs(z) >= dmin]
     for z in sorted(zs):
         if not out or z - out[-1] >= dmin:
             out.append(z)
