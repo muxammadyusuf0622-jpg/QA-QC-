@@ -130,7 +130,7 @@ def draw_stairs(sp, fl, off, sc, stage):
     # external escape stair along the SE facade of G (built at stage 2)
     e = M.ESC
     if stage == 2:
-        x_top = 26470
+        x_top = e["x_top"]
         lt = "DASH" if fl == 1 else None
         rect(sp, x_top + ox, 10140 + oy, 27700 + ox, 11440 + oy, "AR_STAIRS", lt=lt)
         n = e["risers"] - 1
@@ -142,7 +142,7 @@ def draw_stairs(sp, fl, off, sc, stage):
             L(x_top - 200, 10790, x_top - n * e["tread"] + 300, 10790)
             xe = x_top - n * e["tread"] + 300
             pline(sp, [(xe + 250 + ox, 10690 + oy), (xe + ox, 10790 + oy), (xe + 250 + ox, 10890 + oy)], "AR_STAIRS")
-            text(sp, "наружная лестница, вниз; 23×150; b = 1200; навес", (23700 + ox, 11750 + oy), h=1.6 * sc, layer="AR_STAIRS")
+            text(sp, "наружная лестница, вниз; 25×150; b = 1200; навес", (23700 + ox, 11750 + oy), h=1.6 * sc, layer="AR_STAIRS")
         else:
             text(sp, "наружная лестница со 2 эт. (над площадкой, пунктир)", (23700 + ox, 11750 + oy), h=1.5 * sc, layer="AR_STAIRS")
 
@@ -299,6 +299,20 @@ def draw_plan(sp, blocks, fl, off=(0, 0), sc=100, stage=2, furniture=False, mark
             draw_opening(sp, o, off, sc, marks)
     if "S" in blocks:
         draw_stairs(sp, fl, off, sc, stage)
+    if fl == 1:
+        for b, q, lab, kind in M.PORCH:
+            if b in blocks:
+                rect(sp, q[0] + ox, q[1] + oy, q[2] + ox, q[3] + oy, "AR_STAIRS")
+                if kind == "ramp":
+                    line(sp, (q[0] + ox, q[1] + oy), (q[2] + ox, q[3] + oy), "AR_STAIRS")
+                    text(sp, lab, ((q[0] + q[2]) / 2 + ox - 1.5 * sc, (q[1] + q[3]) / 2 + oy), h=1.5 * sc, rot=90, layer="AR_STAIRS")
+                elif kind == "x":
+                    for k in (1, 2):
+                        xx = (q[0] + 300 * k) if q[0] < 5000 else (q[2] - 300 * k)
+                        line(sp, (xx + ox, q[1] + oy), (xx + ox, q[3] + oy), "AR_STAIRS")
+                else:
+                    for k in (1, 2):
+                        line(sp, (q[0] + ox, q[3] - 300 * k + oy), (q[2] + ox, q[3] - 300 * k + oy), "AR_STAIRS")
     if others:   # adjacent blocks as thin outlines
         for b, d in M.BLOCKS.items():
             if b not in blocks and (fl in d["floors"] or True):
@@ -394,6 +408,14 @@ VIEWS = {  # name: (u-function, depth-function(block rect)->distance, wall ori, 
 }
 
 
+def thin_marks(zs, dmin):
+    out = []
+    for z in sorted(zs):
+        if not out or z - out[-1] >= dmin:
+            out.append(z)
+    return out
+
+
 def draw_facade(sp, view, stage, off=(0, 0), sc=100):
     V = VIEWS[view]
     ox, oy = off
@@ -472,11 +494,11 @@ def draw_facade(sp, view, stage, off=(0, 0), sc=100):
                     else:
                         rect(sp, pa + 100 + ox, z0 + 100 + oy, pb - 100 + ox, z1 - 100 + oy, "AR_OPENINGS")
                 text(sp, o["mark"], ((ua + ub) / 2 + ox, zf + o["sill"] + o["h"] + (250 if o["typ"] != "block" else -o["sill"] + 250) + oy), h=1.6 * sc, color=5)
-        text(sp, M.BLOCKS[b]["name"], ((u0 + u1) / 2 + ox, GR - 6 * sc + oy), h=2.0 * sc)
+        text(sp, M.BLOCKS[b]["name"], ((u0 + u1) / 2 + ox, GR - (4 + 3.2 * blocks.index(b)) * sc + oy), h=1.9 * sc)
     # external stair on the yard facade
     if view == "SE" and stage == 2:
         e = M.ESC
-        xt = 26470
+        xt = e["x_top"]; nt = e["risers"] - 1
         pts = [(-27700, 3450), (-xt, 3450)]
         for i in range(e["risers"]):
             x = xt - i * e["tread"]
@@ -484,13 +506,14 @@ def draw_facade(sp, view, stage, off=(0, 0), sc=100):
             if i < e["risers"] - 1:
                 pts += [(-(x - e["tread"]), 3450 - (i + 1) * e["riser"])]
         pline(sp, [(u + ox, z + oy) for u, z in pts], "AR_STAIRS", lw=35)
-        pline(sp, [(-27700 + ox, 3450 + 1200 + oy), (-xt + ox, 3450 + 1200 + oy), (-(xt - 22 * e["tread"]) + ox, 1200 + oy)], "AR_STAIRS")
-        pline(sp, [(-27800 + ox, 3450 + 2600 + oy), (-(xt - 22 * e["tread"]) + ox, 2700 + oy)], "AR_ROOF")
-        for x in (27650, xt, xt - 11 * e["tread"]):
-            line(sp, (-x + ox, GR + oy), (-x + ox, 3450 - (0 if x >= xt else 11 * e["riser"]) + oy), "AR_STAIRS")
-        text(sp, "наружная лестница с навесом", (-24000 + ox, 5200 + oy), h=1.8 * sc)
+        pline(sp, [(-27700 + ox, 3450 + 1200 + oy), (-xt + ox, 3450 + 1200 + oy), (-(xt - nt * e["tread"]) + ox, 1200 + GR + oy)], "AR_STAIRS")
+        pline(sp, [(-27800 + ox, 3450 + 2600 + oy), (-(xt - nt * e["tread"]) + ox, 2700 + GR + oy)], "AR_ROOF")
+        for x in (27650, xt, xt - 12 * e["tread"]):
+            line(sp, (-x + ox, GR + oy), (-x + ox, 3450 - (0 if x >= xt else 12 * e["riser"]) + oy), "AR_STAIRS")
+        text(sp, "наружная лестница с навесом", (-23300 + ox, 6250 + oy), h=1.6 * sc)
     # level marks on the right
     marks = sorted(set([GR, 0.0] + [slab_top(b, stage) for b in M.BLOCKS] + [roof_hi(b, stage) + 300 for b in ("G", "H")]))
+    marks = thin_marks(marks, 4.2 * sc)
     for z in marks:
         line(sp, (umax + 500 + ox, z + oy), (umax + 2600 + ox, z + oy), "AR_THIN")
         level_mark(sp, (umax + 2000 + ox, z + oy), z / 1000, s=sc, h=2.0)
@@ -622,6 +645,7 @@ def draw_section(sp, axis, coord, blocks, stage, off=(0, 0), sc=100, name="1-1")
     zs = sorted(set([GR, 0.0] + [v for b in blocks for v in ([floor_z(b, f) for f in range(1, nfl(b, stage) + 1)] +
                                                               [floor_z(b, f) + (M.H_CLEAR if b == "H" else M.KG_CLEAR) * 1000 for f in range(1, nfl(b, stage) + 1)] +
                                                               [slab_top(b, stage), roof_hi(b, stage) + 300])]))
+    zs = thin_marks(zs, 4.2 * sc)
     for z in zs:
         line(sp, (umax + 400 + ox, z + oy), (umax + 2600 + ox, z + oy), "AR_THIN")
         level_mark(sp, (umax + 2000 + ox, z + oy), z / 1000, s=sc, h=2.0)
@@ -670,5 +694,5 @@ def draw_roof(sp, stage, off=(0, 0), sc=200):
         chain(sp, [x0 + ox, x1 + ox], y0 + oy, y0 - 4 * sc + oy, sc, True)
         chain(sp, [y0 + oy, y1 + oy], x1 + ox, x1 + 5 * sc + ox, sc, False)
     if stage == 2:
-        rect(sp, 20900 + ox, 10140 + oy, 27800 + ox, 11540 + oy, "AR_ROOF", lt="DASH", ltscale=sc / 6)
+        rect(sp, 20400 + ox, 10140 + oy, 27800 + ox, 11540 + oy, "AR_ROOF", lt="DASH", ltscale=sc / 6)
         text(sp, "навес наружной лестницы", (24300 + ox, 12100 + oy), h=1.8 * sc)
