@@ -2,22 +2,30 @@ OK   sheet files
 OK   all sheets: R2018, one A3 layout, layers, PDF, sheet numbers
 OK   sheet 4: room numbers on plan
 OK   sheet 4: room areas on plan = model
-OK   sheet 4: overall, axis and external opening dimensions present (DIMENSION entities: 50)
+OK   sheet 4: overall, axis and external opening dimensions present (DIMENSION entities: 67)
 OK   sheet 4: opening marks on plan
 OK   sheet 13: room numbers on plan
 OK   sheet 13: room areas on plan = model
-OK   sheet 13: overall, axis and external opening dimensions present (DIMENSION entities: 47)
+OK   sheet 13: overall, axis and external opening dimensions present (DIMENSION entities: 64)
 OK   sheet 13: opening marks on plan
 OK   sheet 8: room numbers on plan
 OK   sheet 8: room areas on plan = model
-OK   sheet 8: overall, axis and external opening dimensions present (DIMENSION entities: 31)
+OK   sheet 8: overall, axis and external opening dimensions present (DIMENSION entities: 26)
 OK   sheet 8: opening marks on plan
+OK   sheet 25: room numbers on plan
+OK   sheet 25: room areas on plan = model
+OK   sheet 25: overall, axis and external opening dimensions present (DIMENSION entities: 30)
+OK   sheet 25: opening marks on plan
 OK   sheet 19: all room areas = model
 OK   checks.json rooms = model
 OK   sheet 20: every opening mark and size listed
 OK   sheet 12: level marks ['0,000', '+3,100']
 OK   sheet 18: level marks ['0,000', '+3,450', '+6,550']
 OK   sheet 18: clear height 3100 dimensioned
-OK   checks.json: 34 checks, all pass with >= 3 % reserve (or exact/count type)
+OK   sheet 2: capacities C1/C2/C3 by stage and approvals table present and equal to model
+OK   checks.json capacities = model
+OK   sheet 24: escape stair width 1100 (1,0 m clear) and run 6000 dimensioned
+OK   sheet 26: house stage-2 level marks
+OK   checks.json: 52 checks, all pass with >= 3 % reserve (or exact/count type)
 OK   no numeric check with reserve between 0 and 3 %
 RESULT: CLEAN

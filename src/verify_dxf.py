@@ -49,7 +49,7 @@ for f in files:
 rep.append(("all sheets: R2018, one A3 layout, layers, PDF, sheet numbers", not any(not r[1] for r in rep), ""))
 
 # plans: areas and key dimensions reread from DXF
-for no, blocks, fl in ((4, ("S", "G"), 1), (13, ("S", "G"), 2), (8, ("H",), 1)):
+for no, blocks, fl in ((4, ("S", "G"), 1), (13, ("S", "G"), 2), (8, ("H",), 1), (25, ("H",), 2)):
     d = docs[no]
     tt = texts(d, d.modelspace())
     dv = dims(d)
@@ -89,6 +89,18 @@ for no, st in ((12, 1), (18, 2)):
     rep.append((f"sheet {no}: level marks {need}", not miss, f"missing {miss}"))
 dv = dims(docs[18])
 rep.append(("sheet 18: clear height 3100 dimensioned", 3100 in dv, ""))
+# revision 2: capacities and approvals on sheet 2, zoning on sheet 3, piers recomputed from the plan DXF data
+d = docs[2]; tt = " | ".join(texts(d, [l for l in d.layouts if l.name.startswith("АР-")][0]))
+cp = M.capacities()
+need = ["C1", "C2", "C3", "Kelishuv talab qiladigan yechimlar"] + [f"{cp['stage2'][k]['places']} ({cp['stage2'][k]['g1']}+{cp['stage2'][k]['g2']})" for k in ("C1", "C2", "C3")]
+miss = [n for n in need if n not in tt]
+rep.append(("sheet 2: capacities C1/C2/C3 by stage and approvals table present and equal to model", not miss, f"missing {miss}"))
+jc = J["capacity"]
+rep.append(("checks.json capacities = model", all(jc[s_][k]["places"] == cp[s_][k]["places"] for s_ in ("stage1", "stage2") for k in ("C1", "C2", "C3")), ""))
+tt = texts(docs[24], docs[24].modelspace())
+rep.append(("sheet 24: escape stair width 1100 (1,0 m clear) and run 6000 dimensioned", {1100, 6000} <= set(dims(docs[24])), ""))
+tt = texts(docs[26], docs[26].modelspace())
+rep.append(("sheet 26: house stage-2 level marks", all(n in tt for n in ["0,000", "+3,100"]), ""))
 # checks
 rep.append((f"checks.json: {len(J['checks'])} checks, all pass with >= 3 % reserve (or exact/count type)", J["all_ok"], ""))
 low = [c["requirement"] for c in J["checks"] if 0 < c["reserve_pct"] < 3.0]
