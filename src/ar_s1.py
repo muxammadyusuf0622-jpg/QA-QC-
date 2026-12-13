@@ -163,9 +163,10 @@ def s03(o):
     chain(msp, [0, 30000], -400, -400 - 24 * sc, sc, True)
     chain(msp, [0, 4000, 20000], 32300, 32300 + 8 * sc, sc, False)
     chain(msp, [0, 2210, 17790, 20000], 32300, 32300 + 16 * sc, sc, False)
+    chain(msp, [0, 20000], 32300, 32300 + 24 * sc, sc, False)
     level_mark(msp, (12000, 20900), -0.30, s=sc * 0.8, h=2.0)
     north_arrow(msp, (-4500, 19500), 1300, 180 + 50.0, h=380)
-    add_viewport(lay, (22 + 136, 287 - 100), (272, 198), (14300, 9700), sc)
+    add_viewport(lay, (22 + 136, 287 - 100), (272, 198), (14800, 9000), sc)
     r = o["res"]; b = r["balance"]
     rows = [["Баланс территории", "м²", "%"]] + [[n, fm(b[k], 1), fm(b[k] / 6, 1)] for k, n in BAL] + [["ИТОГО", fm(r["balance_sum"], 1), "100,0"]]
     y = table(lay, 298, 280, [78, 18, 16], rows, rowh=5.0, h=1.9, aligns=["L", "C", "C"], title="Баланс территории")
