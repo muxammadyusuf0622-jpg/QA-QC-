@@ -102,6 +102,8 @@ def draw_house_stair(sp, fl, off, sc, stage):
     q = M.HSTAIR["zone"]
     rect(sp, q[0] + ox, q[1] + oy, q[2] + ox, q[3] + oy, "AR_STAIRS", lt="DASH", ltscale=sc / 12)
     line(sp, (q[0] + ox, q[1] + oy), (q[2] + ox, q[3] + oy), "AR_STAIRS", lt="DASH", ltscale=sc / 12)
+    ym = (q[1] + q[3]) / 2 + oy
+    pline(sp, [(q[2] - 200 + ox, ym), (q[0] + 200 + ox, ym), (q[0] + 500 + ox, ym + 150), (q[0] + 200 + ox, ym), (q[0] + 500 + ox, ym - 150)], "AR_STAIRS")
     text(sp, "место лестницы (след. этап)", ((q[0] + q[2]) / 2 + ox + 3 * sc, (q[1] + q[3]) / 2 - 2.2 * sc + oy), h=1.2 * sc, layer="AR_STAIRS")
 
 
@@ -421,14 +423,19 @@ def draw_facade(sp, view, blocks=None, off=(0, 0), sc=100, names=True):
         ez, rz = eave_z(b), roof_hi(b)
         if V["ori"] == "h":      # gable end: roof profile
             um = V["u"](ridge_x(b), 0)
-            body = [(u0, GR), (u1, GR), (u1, ez), (um, rz), (u0, ez)]
+            par = 450 if (b == "G" and view == "SE") else 0
+            body = [(u0, GR), (u1, GR), (u1, ez + par), (um, rz + par), (u0, ez + par)]
             _poly(sp, body, off, "AR_WALLS_BEARING", lw=50, fill=255)
             oa, ob = OVH[b] if view == "NW" else OVH[b][::-1]
+            if par:
+                oa = ob = 0
+                pline(sp, [(u0 + ox, ez + par + 60 + oy), (um + ox, rz + par + 60 + oy), (u1 + ox, ez + par + 60 + oy)], "AR_ROOF", lw=50)
             pr = [(u0 - oa, ez - oa * SLOPE), (um, rz), (u1 + ob, ez - ob * SLOPE)]
             pline(sp, [(u + ox, z + oy) for u, z in pr], "AR_ROOF", lw=70)
             pline(sp, [(u + ox, z - 150 + oy) for u, z in pr], "AR_ROOF")
             line(sp, (u0 + ox, slab_top(b) + oy), (u1 + ox, slab_top(b) + oy), "AR_THIN")
-            sp.add_circle((um + ox, (ez + rz) / 2 + oy), 250, dxfattribs={"layer": "AR_OPENINGS"})   # attic vent
+            if not par:
+                sp.add_circle((um + ox, (ez + rz) / 2 + oy), 250, dxfattribs={"layer": "AR_OPENINGS"})   # attic vent
         else:                    # eaves side: roof slope seen frontally
             ga, gb = GOV[b] if view == "SW" else GOV[b][::-1]
             near_low = (view == "NE")
@@ -438,6 +445,12 @@ def draw_facade(sp, view, blocks=None, off=(0, 0), sc=100, names=True):
             rp = [(u0 - ga, ez - ov * SLOPE), (u1 + gb, ez - ov * SLOPE), (u1 + gb, rz), (u0 - ga, rz)]
             _poly(sp, rp, off, "AR_ROOF", lw=35, fill=255, pattern="LINE", scale=sc * 0.9, angle=90)
             line(sp, (u0 - ga + ox, ez - ov * SLOPE - 120 + oy), (u1 + gb + ox, ez - ov * SLOPE - 120 + oy), "AR_ROOF", lw=50)   # gutter
+            if b == "G":      # fire-wall parapet on the SE boundary seen from the side
+                pa = u0 if view == "NE" else u1 - 380
+                _poly(sp, [(pa, ez), (pa + 380, ez), (pa + 380, rz + 450), (pa, rz + 450)], off, "AR_WALLS_BEARING", lw=50, fill=255)
+            if b == "G" and view == "SW":      # playground paving raised to the door thresholds
+                line(sp, (u0 + ox, M.PG_LEVEL * 1000 + oy), (u1 + ox, M.PG_LEVEL * 1000 + oy), "AR_WALLS_BEARING", lw=70)
+                text(sp, "покрытие площадки у корпуса −0,020", ((u0 + u1) / 2 + ox, M.PG_LEVEL * 1000 - 2.2 * sc + oy), h=1.5 * sc)
         # plinth
         pl = [(u0, GR), (u1, GR), (u1, 0), (u0, 0)]
         hatch_poly(sp, [(u + ox, z + oy) for u, z in pl], pattern="AR-B816", scale=sc * 0.012, layer="AR_HATCH")
@@ -565,7 +578,7 @@ def draw_section(sp, axis, coord, blocks, off=(0, 0), sc=100, name="1-1"):
             _poly(sp, [(edges[k], zc), (edges[k + 1], zc), (edges[k + 1], zc + 220), (edges[k], zc + 220)], off, "AR_WALLS_BEARING", lw=35, fill=252)
         for h0, h1 in holes:
             rect(sp, h0 + ox, zc + 220 + oy, h1 + ox, zc + 260 + oy, "AR_STAIRS")
-            text(sp, "проём под лестницу (этап 2), закрыт щитом", ((h0 + h1) / 2 + ox, zc - 3 * sc + oy), h=1.3 * sc, layer="AR_STAIRS")
+            text(sp, "проём под лестницу (этап 2), закрыт щитом", ((h0 + h1) / 2 + ox, zc + 6 * sc + oy), h=1.3 * sc, layer="AR_STAIRS")
         # insulation over the slab (cold attic)
         line(sp, (u0 + M.T + ox, zc + 220 + 200 + oy), (u1 - M.T + ox, zc + 220 + 200 + oy), "AR_THIN", lt="DASH", ltscale=sc / 10)
         # room numbers
@@ -619,11 +632,16 @@ def draw_section(sp, axis, coord, blocks, off=(0, 0), sc=100, name="1-1"):
             chain(sp, [z + oy for z in (GR, 0, clear, clear + 220)], u0 + ox, u0 - 900 + ox, sc, False, min_seg=200)
     line(sp, (umin - 2500 + ox, GR + oy), (umin + ox, GR + oy), "AR_WALLS_BEARING", lw=70)
     line(sp, (umax + ox, GR + oy), (umax + 3500 + ox, GR + oy), "AR_WALLS_BEARING", lw=70)
-    zs = sorted(set([GR, 0.0] + [v for b in blocks for v in (clear_h(b), slab_top(b), roof_hi(b))]))
-    zs = thin_marks(zs, 4.2 * sc)
+    zs = sorted(set([GR, 0.0] + [v for b in blocks for v in (clear_h(b), slab_top(b), eave_z(b), roof_hi(b))]))
+    prev = -1e9; sh = 0
     for z in zs:
-        line(sp, (umax + 700 + ox, z + oy), (umax + 2600 + ox, z + oy), "AR_THIN")
-        level_mark(sp, (umax + 2000 + ox, z + oy), z / 1000, s=sc, h=2.0)
+        sh = (0 if sh else 12 * sc) if z - prev < 8 * sc else 0
+        prev = z
+        line(sp, (umax + 700 + ox, z + oy), (umax + 2600 + sh + ox, z + oy), "AR_THIN")
+        level_mark(sp, (umax + 2000 + sh + ox, z + oy), z / 1000, s=sc, h=2.0)
+    if "G" in blocks and axis == "x":
+        line(sp, (umax + ox, M.PG_LEVEL * 1000 + oy), (umax + 3500 + ox, M.PG_LEVEL * 1000 + oy), "AR_WALLS_BEARING", lw=50)
+        text(sp, "площадка −0,020", (umax + 1900 + ox, M.PG_LEVEL * 1000 - 2.4 * sc + oy), h=1.5 * sc)
     return umin, umax
 
 
