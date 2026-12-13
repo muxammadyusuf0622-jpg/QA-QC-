@@ -96,79 +96,13 @@ def draw_opening(sp, o, off, sc, marks=True):
         text(sp, o["mark"], P(d, (a0 + a1) / 2), h=1.7 * sc, rot=90 if v else 0, layer="AR_TEXT", color=5)
 
 
-def draw_stairs(sp, fl, off, sc, stage):
-    st = M.STAIR
-    ox, oy = off
-    # internal stair (S block): lower flight Y 2880..4280 from X 8300 down to 5220, upper flight Y 1380..2780
-    def L(x0, y0, x1, y1, **kw):
-        line(sp, (x0 + ox, y0 + oy), (x1 + ox, y1 + oy), "AR_STAIRS", **kw)
-    for i in range(12):
-        x = 8300 - i * st["tread"]
-        if fl == 1 and x < 6300:
-            continue
-        L(x, 2880, x, 4280)
-    for i in range(12):
-        x = 5220 + i * st["tread"]
-        if fl == 1:
-            continue
-        L(x, 1380, x, 2780)
-    L(5220, 2780, 8300, 2780); L(5220, 2880, 8300, 2880)
-    if fl == 1:
-        L(6200, 2880, 6450, 4280)   # break line
-        L(8200, 3580, 6500, 3580)
-        pline(sp, [(6750 + ox, 3480 + oy), (6500 + ox, 3580 + oy), (6750 + ox, 3680 + oy)], "AR_STAIRS")
-        text(sp, "вверх", (7500 + ox, 3760 + oy), h=1.8 * sc, layer="AR_STAIRS")
-        text(sp, "колясочная (под маршем)", (6900 + ox, 2080 + oy), h=1.6 * sc, layer="AR_TEXT")
-    else:
-        L(3940, 1380, 3940, 4280) if False else None
-        L(8200, 2080, 5350, 2080); L(5350, 2080, 5350, 3580); L(5350, 3580, 8200, 3580)
-        pline(sp, [(7950 + ox, 3480 + oy), (8200 + ox, 3580 + oy), (7950 + ox, 3680 + oy)], "AR_STAIRS") if False else None
-        pline(sp, [(5600 + ox, 1980 + oy), (5350 + ox, 2080 + oy), (5600 + ox, 2180 + oy)], "AR_STAIRS") if False else None
-        pline(sp, [(7950 + ox, 3480 + oy), (8200 + ox, 3580 + oy), (7950 + ox, 3680 + oy)], "AR_STAIRS")
-        text(sp, "вниз", (7300 + ox, 2260 + oy), h=1.8 * sc, layer="AR_STAIRS")
-        text(sp, "+1,725", (4650 + ox, 3300 + oy), h=1.6 * sc, layer="AR_STAIRS")
-    # lift shaft symbol
-    q = M.LIFT["cabin"]
-    rect(sp, q[0] + ox, q[1] + oy, q[2] + ox, q[3] + oy, "AR_STAIRS")
-    L(q[0], q[1], q[2], q[3]); L(q[0], q[3], q[2], q[1])
-    # external escape stair (built at stage 2): landing over the отмостка at +3,450, flight along the SW fence
-    e = M.ESC
-    if stage == 2:
-        l = e["landing"]
-        rect(sp, l[0] + ox, l[1] + oy, l[2] + ox, l[3] + oy, "AR_STAIRS", lt="DASH" if fl == 1 else None)
-        yb = e["y_top"] + 2 * e["tread"]
-        for i in range(3):
-            y = e["y_top"] + i * e["tread"]
-            L(e["x0"], y, e["x1"], y)
-        L(e["x0"], e["y_top"], e["x0"], yb + 200); L(e["x1"], e["y_top"], e["x1"], yb + 200)
-        xm = (e["x0"] + e["x1"]) / 2
-        pline(sp, [(e["x0"] - 150 + ox, yb + 130 + oy), (xm - 120 + ox, yb + 130 + oy), (xm - 40 + ox, yb + 330 + oy), (xm + 40 + ox, yb - 70 + oy),
-                   (xm + 120 + ox, yb + 130 + oy), (e["x1"] + 150 + ox, yb + 130 + oy)], "AR_STAIRS")
-        text(sp, "нар. лестница (этап 2) — л. 3, 24" if fl == 2 else
-             "площадка нар. лестницы +3,450 — л. 13", (30250 + ox, 11000 + oy), h=1.5 * sc, layer="AR_STAIRS", align="MIDDLE_LEFT")
-
-
 def draw_house_stair(sp, fl, off, sc, stage):
-    h = M.HSTAIR
+    """Place reserved for the stair to the future 2nd storey (not built now)."""
     ox, oy = off
-    lt = "DASH" if stage == 1 else None
-
-    def L(x0, y0, x1, y1):
-        line(sp, (x0 + ox, y0 + oy), (x1 + ox, y1 + oy), "AR_STAIRS", lt=lt, ltscale=sc / 12)
-    xa, xb = h["x_run"]
-    for (ya, yb) in (h["y1"], h["y2"]):
-        for i in range(9):
-            L(xb - i * h["tread"], ya, xb - i * h["tread"], yb)
-        L(xa, ya, xb, ya); L(xa, yb, xb, yb)
-    L(h["x_mid"][0], h["y1"][0], xa, h["y1"][0])
-    ym = (h["y1"][0] + h["y1"][1]) / 2 if fl == 1 else (h["y2"][0] + h["y2"][1]) / 2
-    L(xb + 150, ym, xa + 200, ym)
-    if fl == 1:
-        pline(sp, [(xa + 450 + ox, ym - 100 + oy), (xa + 200 + ox, ym + oy), (xa + 450 + ox, ym + 100 + oy)], "AR_STAIRS")
-    else:
-        pline(sp, [(xa + 450 + ox, ym - 100 + oy), (xa + 200 + ox, ym + oy), (xa + 450 + ox, ym + 100 + oy)], "AR_STAIRS")
-    text(sp, ("вверх" if fl == 1 else "вниз") + ("; этап 2" if stage == 1 else ""), (h["x_land"][0] + 450 + ox, ym + 250 + oy), h=1.6 * sc, layer="AR_STAIRS")
-    text(sp, "18×172; 240", ((xa + xb) / 2 + ox, h["y1"][1] + 50 + oy), h=1.3 * sc, layer="AR_STAIRS")
+    q = M.HSTAIR["zone"]
+    rect(sp, q[0] + ox, q[1] + oy, q[2] + ox, q[3] + oy, "AR_STAIRS", lt="DASH", ltscale=sc / 12)
+    line(sp, (q[0] + ox, q[1] + oy), (q[2] + ox, q[3] + oy), "AR_STAIRS", lt="DASH", ltscale=sc / 12)
+    text(sp, "место лестницы на 2 этаж (следующий этап)", ((q[0] + q[2]) / 2 + ox, (q[1] + q[3]) / 2 + 250 + oy), h=1.3 * sc, layer="AR_STAIRS")
 
 
 SYMB = {"wc": "У", "basin": "Р", "locker": "", "chair": "", "bed3": "К3"}
@@ -226,7 +160,7 @@ def draw_axes(sp, blocks, off, sc, sides):
         sx, sy = sides[b].get("x"), sides[b].get("y")
         for lab, x in M.AXES[b]["x"]:
             if not sx: continue
-            e2 = ext + (2.2 * r if (b == "G" and lab == "3") else 0) + EX(sides, b, sx)
+            e2 = ext + EX(sides, b, sx)
             ya, yb = (by0 - e2, by1 + 2 * sc) if sx == "bottom" else (by0 - 2 * sc, by1 + e2)
             line(sp, (x + ox, ya + oy), (x + ox, yb + oy), "AR_AXES", lt="AXIS", ltscale=sc / 8)
             axis_bubble(sp, (x + ox, (ya - r if sx == "bottom" else yb + r) + oy), lab, r, h=2.6 * sc)
@@ -326,8 +260,6 @@ def draw_plan(sp, blocks, fl, off=(0, 0), sc=100, stage=2, furniture=False, mark
     for o in M.O:
         if o["b"] in blocks and fl in o["floors"]:
             draw_opening(sp, o, off, sc, marks)
-    if "S" in blocks:
-        draw_stairs(sp, fl, off, sc, stage)
     if "H" in blocks:
         draw_house_stair(sp, fl, off, sc, stage)
     if fl == 1:
@@ -339,11 +271,10 @@ def draw_plan(sp, blocks, fl, off=(0, 0), sc=100, stage=2, furniture=False, mark
                     text(sp, lab, ((q[0] + q[2]) / 2 + ox - 1.5 * sc, (q[1] + q[3]) / 2 + oy), h=1.5 * sc, rot=90, layer="AR_STAIRS")
                 elif kind == "x":
                     for k in (1, 2):
-                        xx = (q[0] + 300 * k) if q[0] < 5000 else (q[2] - 300 * k)
-                        line(sp, (xx + ox, q[1] + oy), (xx + ox, q[3] + oy), "AR_STAIRS")
+                        line(sp, (q[0] + 300 * k + ox, q[1] + oy), (q[0] + 300 * k + ox, q[3] + oy), "AR_STAIRS")
                 else:
                     for k in (1, 2):
-                        line(sp, (q[0] + ox, q[3] - 300 * k + oy), (q[2] + ox, q[3] - 300 * k + oy), "AR_STAIRS")
+                        line(sp, (q[0] + ox, q[1] + 300 * k + oy), (q[2] + ox, q[1] + 300 * k + oy), "AR_STAIRS")
     if others:   # adjacent blocks as thin outlines
         for b, d in M.BLOCKS.items():
             if b not in blocks:
@@ -373,103 +304,91 @@ def draw_plan(sp, blocks, fl, off=(0, 0), sc=100, stage=2, furniture=False, mark
         inner_dims(sp, inner, off, sc)
 
 
-KG_SIDES = {"S": dict(x="bottom", y="left", dx=["bottom"], dy=["left"], ex={"left": 1400}),
-            "G": dict(x="bottom", y="right", dx=["bottom", "top"], dy=["right"], ex={"top": 1500})}
-H_SIDES = {"H": dict(x="bottom", y="left", dx=["bottom"], dy=["left", "right"], ex={"left": 1300, "right": 1100})}
-KG_INNER = [("h", 1800, [10510, 16430, 16810, 19210, 19330, 20900, 21020, 22730, 23110, 26800, 26920, 29030]),
-            ("h", 8650, [10510, 16430, 16810, 22730, 23110, 29030]),
-            ("v", 11700, [1380, 4380, 4760, 9760]),
-            ("v", 5750, [1380, 4280, 4380, 5880, 6260, 7260, 7380, 8500, 8600, 10860]),
-            ("h", 8750, [2880, 4480, 4580, 6500, 6600, 9700]),
-            ("v", 4300, [8600, 9800, 9900, 10860]), ("h", 5500, [2880, 4480, 4600, 9700])]
-KG_INNER2 = KG_INNER[:3] + [("v", 4250, [1380, 4280, 4380, 5880, 6260, 8450, 8570, 10860]), ("h", 10450, [2880, 7000, 7120, 8320, 8440, 9700]),
-                            ("h", 1800, [2880, 3680, 3800, 9700])]
-KG_POS1 = {108: (3620, 4980), 109: (7300, 4900), 110: (9000, 2900), 111: (3900, 2900), 112: (7500, 9600), 113: (3300, 9450), 114: (3180, 10480),
-           115: (5540, 9800), 116: (5050, 6960), 117: (3300, 6800), 118: (9070, 6820),
-           101: (13550, 7300), 102: (15600, 2700), 103: (18010, 3100), 104: (20115, 3100), 105: (21875, 3100), 106: (25300, 3100), 107: (27975, 3100)}
-KG_POS2 = {208: (6000, 5350), 209: (9000, 2900), 210: (3280, 3900), 211: (5300, 7050), 212: (5300, 9850), 213: (7720, 9300), 214: (8900, 8600),
-           215: (9070, 9900), 216: (9070, 6820),
-           201: (13550, 7300), 202: (15600, 2700), 203: (18010, 3100), 204: (20115, 3100), 205: (21875, 3100), 206: (25300, 3100), 207: (27975, 3100)}
-H_INNER = [("h", 11850, [1880, 5600, 5980, 7480, 7600, 11120]), ("h", 18250, [5980, 11120]),
-           ("v", 2300, [11670, 14000, 14120, 15260, 15380, 18490]), ("v", 10700, [11670, 14080, 14200, 18490])]
-H_INNER2 = H_INNER + [("v", 6400, [14320, 15380, 15500, 18490]), ("h", 14900, [5980, 8700, 8820, 11120])]
-H_POS = {1: (4250, 15750), 2: (3740, 12900), 3: (9400, 12900), 4: (2740, 14700), 5: (6800, 13000), 6: (9300, 17300)}
-H_POS2 = {7: (4250, 15750), 8: (3740, 12900), 9: (2740, 14700), 10: (6800, 13000), 11: (9400, 12900), 12: (6800, 14850), 13: (9900, 16500)}
+KG_SIDES = {"G": dict(x="bottom", y="left", dx=["bottom", "top"], dy=["left", "right"], ex={"left": 1700, "bottom": 1200})}
+H_SIDES = {"H": dict(x="bottom", y="left", dx=["bottom", "top"], dy=["left", "right"], ex={"left": 1400, "bottom": 1200})}
+KG_INNER = [("v", 1300, [4380, 7940, 8060, 9940, 10060, 11810, 12190, 13940, 14060, 15940, 16060, 19620]),
+            ("v", 5900, [4380, 5940, 6060, 7940, 8060, 9940, 10060, 11810, 12190, 13940, 14060, 15940, 16060, 17940, 18060, 19620]),
+            ("v", 9000, [4380, 11810, 12190, 19620]),
+            ("h", 19000, [380, 3620, 4000, 6420, 6800, 12820]), ("h", 9000, [380, 2200, 2320, 3620])]
+KG_POS1 = {101: (10300, 16200), 102: (10300, 7800), 112: (2970, 9600), 103: (4900, 13100), 104: (4900, 10900), 105: (4900, 17000), 106: (4900, 15000),
+           107: (4900, 18800), 108: (4900, 7000), 109: (4900, 9000), 110: (4900, 5200), 113: (1000, 15000), 114: (1000, 13100), 115: (1000, 10900),
+           116: (1000, 9000), 111: (2300, 18300), 117: (2300, 6300)}
+H_INNER = [("v", 26400, [2590, 8210, 8590, 11010, 11390, 17410]), ("v", 29100, [2590, 8210, 8590, 11010, 11390, 17410]),
+           ("h", 16700, [23380, 26940, 27060, 29620]), ("h", 3300, [23380, 26940, 27060, 29620]), ("h", 10700, [23380, 27940, 28060, 29620])]
+H_POS = {1: (25300, 10100), 2: (25100, 14800), 3: (28340, 14400), 4: (28840, 9100), 5: (25100, 5800), 6: (28340, 5400)}
+
 
 # =============================================================================
-# heights, facades, sections, roofs
+# heights, facades, sections, roofs (gable roofs, ridge along Y for both blocks)
 # =============================================================================
-SLOPE = math.tan(math.radians(6.0))
-ROOF = {"G": dict(axis="y", low=+1), "S": dict(axis="x", low=-1), "H": dict(axis="y", low=+1)}
+SLOPE = math.tan(math.radians(M.PITCH))
 GR = M.GROUND * 1000
-EAVE = 450
+EAVE = 300          # top of the wall plate above the slab
+OVH = {"G": (0, 500), "H": (500, 0)}          # eaves overhang at x-low / x-high (0 on the street line and on the plot boundary)
+GOV = {"G": (300, 0), "H": (300, 300)}        # gable overhang at y-low / y-high (0 on the SE boundary: fire-wall parapet)
 
 
-def nfl(b, stage):
-    return min(stage, len(M.BLOCKS[b]["floors"]))
+def nfl(b, stage=1):
+    return 1
 
 
 def storey(b):
     return (M.H_STOREY if b == "H" else M.KG_STOREY) * 1000
 
 
-def slab_top(b, stage):
-    clear = M.H_CLEAR if b == "H" else M.KG_CLEAR
-    return (nfl(b, stage) - 1) * storey(b) + (clear + M.SLAB) * 1000
+def clear_h(b):
+    return (M.H_CLEAR if b == "H" else M.KG_CLEAR) * 1000
 
 
-def roof_z(b, stage, x, y):
-    """Top of roof covering at plan point."""
-    x0, y0, x1, y1 = M.BLOCKS[b]["r"]
-    r = ROOF[b]
-    if r["axis"] == "y":
-        d = (y1 - y) if r["low"] > 0 else (y - y0)
-    else:
-        d = (x1 - x) if r["low"] > 0 else (x - x0)
-    return slab_top(b, stage) + EAVE + d * SLOPE
+def slab_top(b, stage=1):
+    return clear_h(b) + M.SLAB * 1000
 
 
-def roof_hi(b, stage):
-    x0, y0, x1, y1 = M.BLOCKS[b]["r"]
-    return slab_top(b, stage) + EAVE + ((y1 - y0) if ROOF[b]["axis"] == "y" else (x1 - x0)) * SLOPE
+def ridge_x(b):
+    r = M.BLOCKS[b]["r"]
+    return (r[0] + r[2]) / 2
+
+
+def roof_z(b, x):
+    """Top of the roof covering at plan coordinate x (ridge along Y)."""
+    r = M.BLOCKS[b]["r"]
+    return slab_top(b) + EAVE + ((r[2] - r[0]) / 2 - abs(x - ridge_x(b))) * SLOPE
+
+
+def eave_z(b):
+    return slab_top(b) + EAVE
+
+
+def roof_hi(b, stage=1):
+    return roof_z(b, ridge_x(b))
 
 
 def floor_z(b, fl):
-    return 0.0 if fl == 1 else storey(b)
+    return 0.0
 
 
-def slab_holes(b, axis, coord, fl, n):
-    """Openings in the floor slab above floor fl along the section line (stair wells, lift shaft)."""
-    if fl >= n:
+def slab_holes(b, axis, coord):
+    """Opening left in the house slab for the future stair."""
+    if b != "H":
         return []
-    out = []
-    if b == "H":
-        h = M.HSTAIR
-        if axis == "x" and h["y1"][0] < coord < h["y2"][1]:
-            out.append((h["x_mid"][0], h["x_run"][1]))
-        if axis == "y" and h["x_mid"][0] < coord < h["x_run"][1]:
-            out.append((h["y1"][0], h["y2"][1]))
-    if b == "S":
-        q = M.LIFT["r"]
-        if axis == "x" and q[1] < coord < q[3]:
-            out.append((q[0], q[2]))
-        if axis == "y" and q[0] < coord < q[2]:
-            out.append((q[1], q[3]))
-        if axis == "x" and 1380 < coord < 4280:
-            out.append((3800, 8300))
-    return out
+    q = M.HSTAIR["zone"]
+    if axis == "x" and q[1] < coord < q[3]:
+        return [(q[0], q[2])]
+    if axis == "y" and q[0] < coord < q[2]:
+        return [(q[1], q[3])]
+    return []
 
 
-VIEWS = {  # name: (u-function, depth-function(block rect)->distance, wall ori, face selector)
-    "SE": dict(u=lambda x, y: -x, depth=lambda r: -r[3], ori="h", face=lambda o, r: o["c1"] == r[3], rng=lambda r: (-r[2], -r[0]), title="Фасад 6–1 (юго-восточный, дворовый)"),
-    "NW": dict(u=lambda x, y: x, depth=lambda r: r[1], ori="h", face=lambda o, r: o["c0"] == r[1], rng=lambda r: (r[0], r[2]), title="Фасад 1–6 (северо-западный, вдоль границы; высокие окна)"),
-    "NE": dict(u=lambda x, y: -y, depth=lambda r: r[0], ori="v", face=lambda o, r: o["c0"] == r[0], rng=lambda r: (-r[3], -r[1]), title="Фасад Бд–А (северо-восточный, уличный)"),
-    "SW": dict(u=lambda x, y: y, depth=lambda r: -r[2], ori="v", face=lambda o, r: o["c1"] == r[2], rng=lambda r: (r[1], r[3]), title="Фасад А–Бд (юго-западный)"),
+VIEWS = {  # u = horizontal coordinate of the view, depth = sorting distance, ori = orientation of the walls seen frontally
+    "SE": dict(u=lambda x, y: -x, depth=lambda r: -r[3], ori="h", face=lambda o, r: o["c1"] == r[3], rng=lambda r: (-r[2], -r[0]), title="Юго-восточный фасад (со стороны соседнего участка)"),
+    "NW": dict(u=lambda x, y: x, depth=lambda r: r[1], ori="h", face=lambda o, r: o["c0"] == r[1], rng=lambda r: (r[0], r[2]), title="Северо-западный фасад (со стороны проезда)"),
+    "NE": dict(u=lambda x, y: -y, depth=lambda r: r[0], ori="v", face=lambda o, r: o["c0"] == r[0], rng=lambda r: (-r[3], -r[1]), title="Северо-восточный фасад (со стороны улицы)"),
+    "SW": dict(u=lambda x, y: y, depth=lambda r: -r[2], ori="v", face=lambda o, r: o["c1"] == r[2], rng=lambda r: (r[1], r[3]), title="Юго-западный фасад"),
 }
 
 
-def thin_marks(zs, dmin, prio=(0.0, 3450.0)):
-    """Drop level marks closer than dmin; floor levels (prio) always stay."""
+def thin_marks(zs, dmin, prio=(0.0,)):
+    """Drop level marks closer than dmin; prio levels always stay."""
     zs = sorted(set(zs))
     keep = [z for z in zs if z in prio]
     for z in zs:
@@ -478,130 +397,106 @@ def thin_marks(zs, dmin, prio=(0.0, 3450.0)):
     return sorted(keep)
 
 
-def draw_facade(sp, view, stage, off=(0, 0), sc=100):
+def _poly(sp, pts, off, layer, lw=None, fill=None, pattern=None, scale=1, angle=0):
+    q = [(u + off[0], z + off[1]) for u, z in pts]
+    if fill is not None:
+        hatch_poly(sp, q, solid=True, color=fill, layer="AR_HATCH")
+    if pattern:
+        hatch_poly(sp, q, pattern=pattern, scale=scale, angle=angle, layer="AR_HATCH")
+    if lw:
+        pline(sp, q, layer, close=True, lw=lw)
+    else:
+        pline(sp, q, layer, close=True)
+
+
+def draw_facade(sp, view, blocks=None, off=(0, 0), sc=100, names=True):
     V = VIEWS[view]
     ox, oy = off
-    blocks = sorted(M.BLOCKS, key=lambda b: -V["depth"](M.BLOCKS[b]["r"]))   # far -> near
+    blocks = sorted(blocks or M.BLOCKS, key=lambda b: -V["depth"](M.BLOCKS[b]["r"]))   # far -> near
     umin = min(V["rng"](M.BLOCKS[b]["r"])[0] for b in blocks); umax = max(V["rng"](M.BLOCKS[b]["r"])[1] for b in blocks)
-    line(sp, (umin - 3000 + ox, GR + oy), (umax + 3000 + ox, GR + oy), "AR_WALLS_BEARING", lw=70)
+    line(sp, (umin - 2500 + ox, GR + oy), (umax + 2500 + ox, GR + oy), "AR_WALLS_BEARING", lw=70)
     for b in blocks:
         r = M.BLOCKS[b]["r"]
         u0, u1 = V["rng"](r)
-        st = slab_top(b, stage)
-        gable = (ROOF[b]["axis"] == "y") == (V["ori"] == "v")
-        if gable:      # roof slope seen in profile
-            if ROOF[b]["axis"] == "y":
-                za = roof_z(b, stage, r[0], r[1]); zb = roof_z(b, stage, r[0], r[3])
-                ua, ub = V["u"](0, r[1]), V["u"](0, r[3])
-            else:
-                za = roof_z(b, stage, r[0], r[1]); zb = roof_z(b, stage, r[2], r[1])
-                ua, ub = V["u"](r[0], 0), V["u"](r[2], 0)
-            if ua > ub:
-                ua, ub, za, zb = ub, ua, zb, za
-            body = [(u0, GR), (u1, GR), (u1, zb + 150), (u0, za + 150)]
-            roofl = [(u0 - (300 if za < zb else 0), za), (u1 + (300 if zb < za else 0), zb)]
-        else:
-            low_side = (ROOF[b]["axis"] == "y" and ((view == "SE") == (ROOF[b]["low"] > 0))) or \
-                       (ROOF[b]["axis"] == "x" and ((view == "SW") == (ROOF[b]["low"] > 0)))
-            top = st if low_side else roof_hi(b, stage) + 300
-            body = [(u0, GR), (u1, GR), (u1, top), (u0, top)]
-            roofl = None
-            if low_side:
-                rz0, rz1 = st + EAVE - 300 * SLOPE, roof_hi(b, stage)
-                rp = [(u0 - 150, rz0), (u1 + 150, rz0), (u1 + 150, rz1), (u0 - 150, rz1)]
-                hatch_poly(sp, [(u + ox, z + oy) for u, z in rp], solid=True, color=255, layer="AR_HATCH")
-                hatch_poly(sp, [(u + ox, z + oy) for u, z in rp], pattern="LINE", scale=sc * 0.9, angle=90, layer="AR_HATCH")
-                pline(sp, [(u + ox, z + oy) for u, z in rp], "AR_ROOF", close=True, lw=35)
-                zb_ = [(u0, st), (u1, st), (u1, rz0), (u0, rz0)]
-                hatch_poly(sp, [(u + ox, z + oy) for u, z in zb_], solid=True, color=255, layer="AR_HATCH")
-                pline(sp, [(u + ox, z + oy) for u, z in zb_], "AR_ROOF", close=True)
-        hatch_poly(sp, [(u + ox, z + oy) for u, z in body], solid=True, color=255, layer="AR_HATCH")
-        pline(sp, [(u + ox, z + oy) for u, z in body], "AR_WALLS_BEARING", close=True, lw=50)
-        if roofl:
-            pline(sp, [(roofl[0][0] + ox, roofl[0][1] + 150 + oy), (roofl[1][0] + ox, roofl[1][1] + 150 + oy)], "AR_ROOF", lw=70)
+        ez, rz = eave_z(b), roof_hi(b)
+        if V["ori"] == "h":      # gable end: roof profile
+            um = V["u"](ridge_x(b), 0)
+            body = [(u0, GR), (u1, GR), (u1, ez), (um, rz), (u0, ez)]
+            _poly(sp, body, off, "AR_WALLS_BEARING", lw=50, fill=255)
+            oa, ob = OVH[b] if view == "NW" else OVH[b][::-1]
+            pr = [(u0 - oa, ez - oa * SLOPE + 150), (um, rz + 150), (u1 + ob, ez - ob * SLOPE + 150)]
+            pline(sp, [(u + ox, z + oy) for u, z in pr], "AR_ROOF", lw=70)
+            pline(sp, [(u + ox, z - 150 + oy) for u, z in pr], "AR_ROOF")
+            line(sp, (u0 + ox, slab_top(b) + oy), (u1 + ox, slab_top(b) + oy), "AR_THIN")
+            sp.add_circle((um + ox, (ez + rz) / 2 + oy), 250, dxfattribs={"layer": "AR_OPENINGS"})   # attic vent
+        else:                    # eaves side: roof slope seen frontally
+            ga, gb = GOV[b] if view == "SW" else GOV[b][::-1]
+            near_low = (view == "NE")
+            ov = OVH[b][0] if near_low else OVH[b][1]
+            body = [(u0, GR), (u1, GR), (u1, ez), (u0, ez)]
+            _poly(sp, body, off, "AR_WALLS_BEARING", lw=50, fill=255)
+            rp = [(u0 - ga, ez - ov * SLOPE), (u1 + gb, ez - ov * SLOPE), (u1 + gb, rz + 150), (u0 - ga, rz + 150)]
+            _poly(sp, rp, off, "AR_ROOF", lw=35, fill=255, pattern="LINE", scale=sc * 0.9, angle=90)
+            line(sp, (u0 - ga + ox, ez - ov * SLOPE - 120 + oy), (u1 + gb + ox, ez - ov * SLOPE - 120 + oy), "AR_ROOF", lw=50)   # gutter
         # plinth
         pl = [(u0, GR), (u1, GR), (u1, 0), (u0, 0)]
         hatch_poly(sp, [(u + ox, z + oy) for u, z in pl], pattern="AR-B816", scale=sc * 0.012, layer="AR_HATCH")
         line(sp, (u0 + ox, oy), (u1 + ox, oy), "AR_THIN")
-        for f in range(1, nfl(b, stage)):
-            line(sp, (u0 + ox, floor_z(b, f + 1) - 130 + oy), (u1 + ox, floor_z(b, f + 1) - 130 + oy), "AR_THIN")
         # openings on the visible face
+        nop = 0
         for o in M.O:
             if o["b"] != b or o["ori"] != V["ori"] or not V["face"](o, r) or not o["ext"]:
                 continue
-            for fl in o["floors"]:
-                if fl > nfl(b, stage):
-                    continue
-                zf = floor_z(b, fl)
-                ua, ub = sorted((V["u"](o["a0"], o["a0"]), V["u"](o["a1"], o["a1"])))
-                parts = [(ua, ub, o["sill"] if o["typ"] != "door" else 0, o["typ"])]
-                if o["typ"] == "block":
-                    da, db = sorted((V["u"](o["door_part"][0], o["door_part"][0]), V["u"](o["door_part"][1], o["door_part"][1])))
-                    parts = [(da, db, 0, "door")]
-                    if da > ua + 1: parts.append((ua, da, o["sill"], "window"))
-                    if db < ub - 1: parts.append((db, ub, o["sill"], "window"))
-                for pa, pb, sill, typ in parts:
-                    z0 = zf + sill; z1 = zf + (o["h"] if typ == "door" or o["typ"] != "block" else o["h"])
-                    if o["typ"] != "block" and typ != "door":
-                        z1 = zf + sill + o["h"]
-                    if o["typ"] == "block":
-                        z1 = zf + o["h"]
-                    hatch_poly(sp, [(pa + ox, z0 + oy), (pb + ox, z0 + oy), (pb + ox, z1 + oy), (pa + ox, z1 + oy)], solid=True, color=254, layer="AR_HATCH")
-                    rect(sp, pa + ox, z0 + oy, pb + ox, z1 + oy, "AR_OPENINGS", lw=35)
-                    if typ == "window":
-                        n = max(1, round((pb - pa) / 1000))
-                        for i in range(1, n):
-                            line(sp, (pa + (pb - pa) * i / n + ox, z0 + oy), (pa + (pb - pa) * i / n + ox, z1 + oy), "AR_OPENINGS")
-                        line(sp, (pa + ox, z1 - 450 + oy), (pb + ox, z1 - 450 + oy), "AR_OPENINGS")
-                    else:
-                        rect(sp, pa + 100 + ox, z0 + 100 + oy, pb - 100 + ox, z1 - 100 + oy, "AR_OPENINGS")
-                text(sp, o["mark"], ((ua + ub) / 2 + ox, zf + o["sill"] + o["h"] + (250 if o["typ"] != "block" else -o["sill"] + 250) + oy), h=1.6 * sc, color=5)
-        text(sp, M.BLOCKS[b]["name"], ((u0 + u1) / 2 + ox, GR - (4 + 3.2 * blocks.index(b)) * sc + oy), h=1.9 * sc)
-    # external escape stair (stage 2)
-    if stage == 2 and view in ("SE", "SW"):
-        e = M.ESC
-        l = e["landing"]
-        zt = M.KG_STOREY * 1000
-        n = e["risers"]
-        if view == "SE":      # flight seen frontally, landing in profile along the facade
-            ua, ub = -l[2], -l[0]
-            pline(sp, [(ua + ox, zt + oy), (ub + ox, zt + oy)], "AR_STAIRS", lw=50)
-            pline(sp, [(ua + ox, zt - 150 + oy), (ub + ox, zt - 150 + oy)], "AR_STAIRS")
-            pline(sp, [(ua + ox, zt + 1200 + oy), (ub + ox, zt + 1200 + oy)], "AR_STAIRS")
-            pline(sp, [(ua - 150 + ox, zt + 2550 + oy), (ub + 150 + ox, zt + 2650 + oy)], "AR_ROOF", lw=35)
-            for i in range(n + 1):
-                z = zt - i * e["riser"]
-                line(sp, (-e["x1"] + ox, z + oy), (-e["x0"] + ox, z + oy), "AR_STAIRS")
-            for x in (e["x1"], e["x0"], l[0] + 60):
-                line(sp, (-x + ox, GR + oy), (-x + ox, zt + 2600 + oy), "AR_STAIRS")
-            text(sp, "нар. лестница", (-(e["x0"] + e["x1"]) / 2 + 900 + ox, zt + 3050 + oy), h=1.4 * sc)
-        else:                 # SW view: flight in profile, running away from the facade
-            pts = [(l[1], zt), (e["y_top"], zt)]
-            for i in range(n):
-                y = e["y_top"] + i * e["tread"]
-                pts += [(y, zt - (i + 1) * e["riser"])]
-                if i < n - 1:
-                    pts += [(y + e["tread"], zt - (i + 1) * e["riser"])]
-            yb = e["y_top"] + (n - 1) * e["tread"]
-            pline(sp, [(u + ox, z + oy) for u, z in pts], "AR_STAIRS", lw=35)
-            pline(sp, [(l[1] + ox, zt + 1200 + oy), (e["y_top"] + ox, zt + 1200 + oy), (yb + ox, GR + 1200 + oy)], "AR_STAIRS")
-            pline(sp, [(l[1] - 100 + ox, zt + 2650 + oy), (e["y_top"] + ox, zt + 2600 + oy), (yb + 300 + ox, GR + 2650 + oy)], "AR_ROOF", lw=35)
-            for y in (e["y_top"], e["y_top"] + 12 * e["tread"]):
-                line(sp, (y + ox, GR + oy), (y + ox, zt - (0 if y == e["y_top"] else 12 * e["riser"]) + oy), "AR_STAIRS")
-            text(sp, "наружная лестница 25×150, навес (на переднем плане)", (e["y_top"] + 3000 + ox, zt + 3900 + oy), h=1.4 * sc)
-    # level marks on the right
-    marks = thin_marks([0.0, slab_top("G", stage), roof_hi("G", stage) + 300, roof_hi("H", stage) + 300], 3.0 * sc, prio=(0.0, slab_top("G", stage)))
-    line(sp, (umin - 2900 + ox, GR + oy), (umin - 600 + ox, GR + oy), "AR_THIN")
+            nop += 1
+            ua, ub = sorted((V["u"](o["a0"], o["a0"]), V["u"](o["a1"], o["a1"])))
+            door = o["typ"] == "door"
+            z0 = 0 if door else o["sill"]; z1 = o["h"] if door else o["sill"] + o["h"]
+            _poly(sp, [(ua, z0), (ub, z0), (ub, z1), (ua, z1)], off, "AR_OPENINGS", lw=35, fill=254)
+            if not door:
+                n = max(1, round((ub - ua) / 1000))
+                for i in range(1, n):
+                    line(sp, (ua + (ub - ua) * i / n + ox, z0 + oy), (ua + (ub - ua) * i / n + ox, z1 + oy), "AR_OPENINGS")
+                if z1 - z0 > 1000:
+                    line(sp, (ua + ox, z1 - 450 + oy), (ub + ox, z1 - 450 + oy), "AR_OPENINGS")
+            else:
+                for k in range(o["leaves"]):
+                    w_ = (ub - ua) / o["leaves"]
+                    rect(sp, ua + k * w_ + 100 + ox, z0 + 100 + oy, ua + (k + 1) * w_ - 100 + ox, z1 - 100 + oy, "AR_OPENINGS")
+            text(sp, o["mark"], ((ua + ub) / 2 + ox, z1 + 2.2 * sc + oy), h=1.6 * sc, color=5)
+        # porches seen in this view
+        for pb_, q, lab, kind in M.PORCH:
+            if pb_ != b:
+                continue
+            if V["ori"] == "v":
+                near = (q[2] <= r[0] + 1) if view == "NE" else (q[0] >= r[2] - 1)
+                ua, ub = sorted((V["u"](0, q[1]), V["u"](0, q[3])))
+            else:
+                near = (q[3] <= r[1] + 1) if view == "NW" else (q[1] >= r[3] - 1)
+                ua, ub = sorted((V["u"](q[0], 0), V["u"](q[2], 0)))
+            if near:
+                if kind == "ramp":
+                    _poly(sp, [(ua, GR), (ub, GR), (ub if view == "NE" and False else ua, -20)], off, "AR_STAIRS", fill=255)
+                    pline(sp, [(ua + ox, 880 + oy), (ub + ox, GR + 900 + oy)], "AR_STAIRS")
+                else:
+                    _poly(sp, [(ua, GR), (ub, GR), (ub, -20), (ua, -20)], off, "AR_STAIRS", fill=255)
+                    line(sp, (ua + ox, -160 + oy), (ub + ox, -160 + oy), "AR_STAIRS")
+        if names:
+            t = M.BLOCKS[b]["name"] + ("" if nop else " — глухая стена (без проёмов)")
+            text(sp, t, ((u0 + u1) / 2 + ox, GR - (4 + 3.2 * blocks.index(b)) * sc + oy), h=1.9 * sc)
+    zs = [0.0] + [v for b in blocks for v in (eave_z(b), roof_hi(b) + 150)]
+    marks = thin_marks(zs, 3.0 * sc)
+    line(sp, (umin - 2400 + ox, GR + oy), (umin - 600 + ox, GR + oy), "AR_THIN")
     level_mark(sp, (umin - 1200 + ox, GR + oy), GR / 1000, s=sc, h=2.0, left=True)
     for z in marks:
-        line(sp, (umax + 500 + ox, z + oy), (umax + 2600 + ox, z + oy), "AR_THIN")
+        line(sp, (umax + 700 + ox, z + oy), (umax + 2600 + ox, z + oy), "AR_THIN")
         level_mark(sp, (umax + 2000 + ox, z + oy), z / 1000, s=sc, h=2.0)
+    return umin, umax
 
 
-def cut_walls(axis, coord, b, fl):
+def cut_walls(axis, coord, b, fl=1):
     out = []
     for w in M.W:
-        if w["b"] != b or fl not in w["floors"]:
+        if w["b"] != b:
             continue
         x0, y0, x1, y1 = w["r"]
         if axis == "x" and y0 < coord < y1:
@@ -611,8 +506,8 @@ def cut_walls(axis, coord, b, fl):
     return out
 
 
-def draw_section(sp, axis, coord, blocks, stage, off=(0, 0), sc=100, name="1-1"):
-    """axis 'x': cut plane Y=coord, horizontal = X.  axis 'y': cut plane X=coord, horizontal = Y."""
+def draw_section(sp, axis, coord, blocks, off=(0, 0), sc=100, name="1-1"):
+    """axis 'x': cut plane Y=coord, horizontal = X (roof profile).  axis 'y': cut plane X=coord, horizontal = Y."""
     ox, oy = off
     umin, umax = 1e9, -1e9
     for b in blocks:
@@ -622,198 +517,155 @@ def draw_section(sp, axis, coord, blocks, stage, off=(0, 0), sc=100, name="1-1")
         if not (lo < coord < hi):
             continue
         umin, umax = min(umin, u0), max(umax, u1)
-        n = nfl(b, stage)
-        clear = (M.H_CLEAR if b == "H" else M.KG_CLEAR) * 1000
-        # ground floor slab on grade
+        clear = clear_h(b); zc = clear; st = slab_top(b)
         gf = [(u0 + M.T, -150), (u1 - M.T, -150), (u1 - M.T, 0), (u0 + M.T, 0)]
         hatch_poly(sp, [(u + ox, z + oy) for u, z in gf], pattern="AR-CONC", scale=sc * 0.012, layer="AR_HATCH")
         line(sp, (u0 + M.T + ox, oy), (u1 - M.T + ox, oy), "AR_WALLS_BEARING", lw=35)
         line(sp, (u0 + M.T + ox, -150 + oy), (u1 - M.T + ox, -150 + oy), "AR_THIN")
-        for fl in range(1, n + 1):
-            zf = floor_z(b, fl); zc = zf + clear
-            for a0, a1, w in cut_walls(axis, coord, b, fl):
-                fbu = storey(b) - clear - 220
-                zb = (GR - 1200 if w["kind"] != "part" else 0) if fl == 1 else zf - fbu
-                zt = zc + (M.SLAB * 1000 if w["kind"] != "part" and (a0 == u0 or a1 == u1) else 0)
+        ori = "v" if axis == "x" else "h"
+        cw = cut_walls(axis, coord, b)
+        for a0, a1, w in cw:
+            outer = (a0 == u0 or a1 == u1)
+            zb = GR - 1200 if w["kind"] != "part" else 0
+            zt = zc if w["kind"] == "part" else (st + EAVE if outer else st)
+            if outer and axis == "y" and w["kind"] != "part":      # gable wall rises to the roof
+                zt = roof_z(b, coord) + (450 if (b == "G" and a1 == u1) else -150)
+            segs = [(zb, zt)]
+            for o in M.O:
+                if o["b"] == b and o["ori"] == ori and o["c0"] == a0 and o["a0"] < coord < o["a1"]:
+                    s0 = o["sill"] if o["typ"] == "window" else 0
+                    s1 = o["sill"] + o["h"] if o["typ"] == "window" else o["h"]
+                    segs = [(zb, s0), (s1, zt)]
+                    _poly(sp, [(a0, s1), (a1, s1), (a1, s1 + 220), (a0, s1 + 220)], off, "AR_COLUMNS", fill=251)
+                    if o["typ"] == "window":
+                        line(sp, ((a0 + a1) / 2 + ox, s0 + oy), ((a0 + a1) / 2 + ox, s1 + oy), "AR_OPENINGS", lw=35)
+                    text(sp, o["mark"], ((a0 + a1) / 2 + ox + (6 * sc if a0 == u0 else -6 * sc if a1 == u1 else 5 * sc), (s0 + s1) / 2 + oy), h=1.6 * sc, color=5, rot=90)
+            for z0, z1 in segs:
+                if z1 - z0 < 1:
+                    continue
+                pts = [(a0 + ox, z0 + oy), (a1 + ox, z0 + oy), (a1 + ox, z1 + oy), (a0 + ox, z1 + oy)]
                 if w["kind"] == "part":
-                    zt = zc
-                segs = [(zb, zt)]
-                ori = "v" if axis == "x" else "h"
-                for o in M.O:
-                    if o["b"] == b and fl in o["floors"] and o["ori"] == ori and o["c0"] == a0 and o["a0"] < coord < o["a1"]:
-                        s0 = zf + (o["sill"] if not (o["typ"] == "block" and o["door_part"][0] < coord < o["door_part"][1]) else 0)
-                        s1 = zf + (o["sill"] + o["h"] if o["typ"] in ("window", "hatch") else o["h"])
-                        segs = [(zb, s0), (s1, zt)]
-                        rect(sp, a0 + ox, s1 + oy, a1 + ox, s1 + 220 + oy, "AR_COLUMNS")
-                        hatch_poly(sp, [(a0 + ox, s1 + oy), (a1 + ox, s1 + oy), (a1 + ox, s1 + 220 + oy), (a0 + ox, s1 + 220 + oy)], solid=True, color=251, layer="AR_COLUMNS")
-                        if o["typ"] in ("window", "block"):
-                            line(sp, ((a0 + a1) / 2 + ox, s0 + oy), ((a0 + a1) / 2 + ox, s1 + oy), "AR_OPENINGS", lw=35)
-                        text(sp, o["mark"], ((a0 + a1) / 2 + ox + (6 * sc if a0 == u0 else -6 * sc if a1 == u1 else 0), (s0 + s1) / 2 + oy), h=1.6 * sc, color=5, rot=90)
-                for z0, z1 in segs:
-                    if z1 - z0 < 1:
-                        continue
-                    pts = [(a0 + ox, z0 + oy), (a1 + ox, z0 + oy), (a1 + ox, z1 + oy), (a0 + ox, z1 + oy)]
-                    if w["kind"] == "part":
-                        hatch_poly(sp, pts, solid=True, color=253, layer="AR_HATCH")
-                        pline(sp, pts, "AR_PARTITIONS", close=True)
-                    else:
-                        hatch_poly(sp, pts, pattern="ANSI31", scale=sc * 0.28, layer="AR_HATCH")
-                        pline(sp, pts, "AR_WALLS_BEARING", close=True, lw=50)
-                if fl == 1 and w["kind"] != "part":      # strip footing with pad (schematic, see КЖ)
-                    fp = [(a0 - 310 + ox, GR - 1500 + oy), (a1 + 310 + ox, GR - 1500 + oy), (a1 + 310 + ox, GR - 1200 + oy), (a0 - 310 + ox, GR - 1200 + oy)]
-                    hatch_poly(sp, fp, pattern="AR-CONC", scale=sc * 0.012, layer="AR_HATCH")
-                    pline(sp, fp, "AR_WALLS_BEARING", close=True, lw=35)
-            # slab over this floor (with stair / lift openings)
-            holes = sorted(slab_holes(b, axis, coord, fl, n))
-            edges = [u0 + 130] + [v for hh in holes for v in hh] + [u1 - 130]
-            for k in range(0, len(edges), 2):
-                sl = [(edges[k], zc), (edges[k + 1], zc), (edges[k + 1], zc + 220), (edges[k], zc + 220)]
-                hatch_poly(sp, [(u + ox, z + oy) for u, z in sl], solid=True, color=252, layer="AR_HATCH")
-                pline(sp, [(u + ox, z + oy) for u, z in sl], "AR_WALLS_BEARING", close=True, lw=35)
-            if fl < n:
-                zn = floor_z(b, fl + 1)
-                edges = [u0 + M.T] + [v for hh in holes for v in hh] + [u1 - M.T]
-                for k in range(0, len(edges), 2):
-                    fb = [(edges[k], zc + 220), (edges[k + 1], zc + 220), (edges[k + 1], zn), (edges[k], zn)]
-                    hatch_poly(sp, [(u + ox, z + oy) for u, z in fb], pattern="AR-CONC", scale=sc * 0.012, layer="AR_HATCH")
-                    line(sp, (edges[k] + ox, zn + oy), (edges[k + 1] + ox, zn + oy), "AR_WALLS_BEARING", lw=35)
-            # lift in section
-            q = M.LIFT["r"]; cb = M.LIFT["cabin"]
-            if b == "S" and axis == "x" and q[1] < coord < q[3]:
-                for xx in (cb[0], cb[2]):
-                    line(sp, (xx + ox, zf + oy), (xx + ox, zc + oy), "AR_STAIRS", lt="DASH", ltscale=sc / 8)
-                if n == 2:
-                    rect(sp, cb[0] + ox, zf + 900 + oy, cb[2] + ox, zf + 1900 + oy, "AR_STAIRS", lw=35)
-                    line(sp, (cb[0] + ox, zf + 900 + oy), (cb[2] + ox, zf + 1900 + oy), "AR_STAIRS")
-                if fl == 1:
-                    text(sp, "подъёмник 100 кг" if n == 2 else "шахта (подъёмник — этап 2)", ((cb[0] + cb[2]) / 2 + ox, zf + 1750 + oy), h=1.1 * sc, layer="AR_STAIRS")
-            # house stair in section (flight 1 cut along, flight 2 beyond)
-            hs = M.HSTAIR
-            if b == "H" and axis == "x" and hs["y1"][0] < coord < hs["y2"][1] and fl == 1 and n == 2:
-                xb_, xa_ = hs["x_run"][1], hs["x_run"][0]
-                p1 = [(xb_, 0)]; p2 = [(xa_, 9 * hs["riser"])]
-                for i in range(9):
-                    p1 += [(xb_ - i * hs["tread"], (i + 1) * hs["riser"])]
-                    if i < 8: p1 += [(xb_ - (i + 1) * hs["tread"], (i + 1) * hs["riser"])]
-                    p2 += [(xa_ + i * hs["tread"], (10 + i) * hs["riser"])]
-                    if i < 8: p2 += [(xa_ + (i + 1) * hs["tread"], (10 + i) * hs["riser"])]
-                p1 += [(hs["x_mid"][0], 9 * hs["riser"])]
-                pline(sp, [(u + ox, z + oy) for u, z in p1], "AR_STAIRS", lw=50)
-                pline(sp, [(u + ox, z + oy) for u, z in p2], "AR_STAIRS")
-                pline(sp, [(xb_ + ox, 900 + oy), (xa_ + ox, 9 * hs["riser"] + 900 + oy)], "AR_STAIRS")
-            # room names
-            for rm in M.rooms(b, fl):
-                for q in rm["rects"]:
-                    qa, qb = (q[0], q[2]) if axis == "x" else (q[1], q[3])
-                    la, lb = (q[1], q[3]) if axis == "x" else (q[0], q[2])
-                    if la < coord < lb and qb - qa > 1200:
-                        text(sp, str(rm["num"]), ((qa + qb) / 2 + ox, zf + 1500 + oy), h=2.2 * sc)
-                        sp.add_circle(((qa + qb) / 2 + ox, zf + 1500 + oy), 2.8 * sc, dxfattribs={"layer": "AR_TEXT"})
+                    hatch_poly(sp, pts, solid=True, color=253, layer="AR_HATCH")
+                    pline(sp, pts, "AR_PARTITIONS", close=True)
+                else:
+                    hatch_poly(sp, pts, pattern="ANSI31", scale=sc * 0.28, layer="AR_HATCH")
+                    pline(sp, pts, "AR_WALLS_BEARING", close=True, lw=50)
+            if w["kind"] != "part":      # strip footing with pad (schematic, see КЖ)
+                la = 0 if a0 == u0 and ((axis == "x" and b == "G") or (axis == "y" and b == "G" and False)) else 310
+                lb = 0 if a1 == u1 and ((axis == "x" and b == "H") or (axis == "y" and b == "G")) else 310
+                fp = [(a0 - la, GR - 1500), (a1 + lb, GR - 1500), (a1 + lb, GR - 1200), (a0 - la, GR - 1200)]
+                _poly(sp, fp, off, "AR_WALLS_BEARING", lw=35, pattern="AR-CONC", scale=sc * 0.012)
+        # slab (with the opening for the future house stair)
+        holes = sorted(slab_holes(b, axis, coord))
+        edges = [u0 + 130] + [v for hh in holes for v in hh] + [u1 - 130]
+        for k in range(0, len(edges), 2):
+            _poly(sp, [(edges[k], zc), (edges[k + 1], zc), (edges[k + 1], zc + 220), (edges[k], zc + 220)], off, "AR_WALLS_BEARING", lw=35, fill=252)
+        for h0, h1 in holes:
+            rect(sp, h0 + ox, zc + 220 + oy, h1 + ox, zc + 260 + oy, "AR_STAIRS")
+            text(sp, "проём под лестницу (этап 2), закрыт щитом", ((h0 + h1) / 2 + ox, zc - 3 * sc + oy), h=1.3 * sc, layer="AR_STAIRS")
+        # insulation over the slab (cold attic)
+        line(sp, (u0 + M.T + ox, zc + 220 + 200 + oy), (u1 - M.T + ox, zc + 220 + 200 + oy), "AR_THIN", lt="DASH", ltscale=sc / 10)
+        # room numbers
+        for rm in M.rooms(b, 1):
+            for q in rm["rects"]:
+                qa, qb = (q[0], q[2]) if axis == "x" else (q[1], q[3])
+                la, lb = (q[1], q[3]) if axis == "x" else (q[0], q[2])
+                if la < coord < lb and qb - qa > 1000:
+                    text(sp, str(rm["num"]), ((qa + qb) / 2 + ox, 1500 + oy), h=2.2 * sc)
+                    sp.add_circle(((qa + qb) / 2 + ox, 1500 + oy), 2.8 * sc, dxfattribs={"layer": "AR_TEXT"})
         # roof
-        st = slab_top(b, stage)
-        if (ROOF[b]["axis"] == "y") == (axis == "y"):
-            pa = (u0, roof_z(b, stage, r[0], r[1]) if axis == "y" else roof_z(b, stage, r[0], r[1]))
-            pb = (u1, roof_z(b, stage, r[2], r[3]) if ROOF[b]["axis"] == "x" else roof_z(b, stage, r[0], r[3]))
-            if ROOF[b]["axis"] == "x":
-                pa = (u0, roof_z(b, stage, r[0], r[1]))
-            lo_u = u0 if pa[1] < pb[1] else u1
-            ext = 300
-            pa2 = (pa[0] - (ext if pa[1] < pb[1] else 0), pa[1] - (ext * SLOPE if pa[1] < pb[1] else 0))
-            pb2 = (pb[0] + (ext if pb[1] < pa[1] else 0), pb[1] - (ext * SLOPE if pb[1] < pa[1] else 0))
-            pline(sp, [(pa2[0] + ox, pa2[1] + oy), (pb2[0] + ox, pb2[1] + oy)], "AR_ROOF", lw=70)
-            pline(sp, [(pa2[0] + ox, pa2[1] - 150 + oy), (pb2[0] + ox, pb2[1] - 150 + oy)], "AR_ROOF")
-            hi_u, hi_z = (u1, pb[1]) if pb[1] > pa[1] else (u0, pa[1])
-            # brick parapet (fire wall) on the high side, knee wall on the low side
-            k = M.T if hi_u == u0 else -M.T
-            pp = [(hi_u, st), (hi_u + k, st), (hi_u + k, hi_z + 300), (hi_u, hi_z + 300)]
-            hatch_poly(sp, [(u + ox, z + oy) for u, z in pp], pattern="ANSI31", scale=sc * 0.28, layer="AR_HATCH")
-            pline(sp, [(u + ox, z + oy) for u, z in pp], "AR_WALLS_BEARING", close=True, lw=50)
-            for i in range(1, 5):
-                uu = u0 + (u1 - u0) * i / 5
-                zr = pa[1] + (pb[1] - pa[1]) * (uu - u0) / (u1 - u0) - 150
-                line(sp, (uu + ox, st + oy), (uu + ox, zr + oy), "AR_ROOF")
-        else:
-            zr = roof_z(b, stage, coord, coord)
-            pline(sp, [(u0 - 100 + ox, zr + oy), (u1 + 100 + ox, zr + oy)], "AR_ROOF", lw=70)
-            pline(sp, [(u0 - 100 + ox, zr - 150 + oy), (u1 + 100 + ox, zr - 150 + oy)], "AR_ROOF")
+        ez, rz = eave_z(b), roof_hi(b)
+        if axis == "x":
+            um = ridge_x(b); oa, ob = OVH[b]
+            pr = [(u0 - oa, ez - oa * SLOPE), (um, rz), (u1 + ob, ez - ob * SLOPE)]
+            pline(sp, [(u + ox, z + oy) for u, z in pr], "AR_ROOF", lw=70)
+            pline(sp, [(u + ox, z - 200 + oy) for u, z in pr], "AR_ROOF")
+            # wall plates, ridge post, posts and struts on the inner bearing walls
+            inner = [((a0 + a1) / 2) for a0, a1, w in cw if w["kind"] != "part" and a0 != u0 and a1 != u1]
+            for uu in sorted(set(inner + [um])):
+                zr = roof_z(b, uu) - 200
+                if any(abs(uu - i) < 1 for i in inner) or b == "H":
+                    rect(sp, uu - 50 + ox, st + oy, uu + 50 + ox, zr + oy, "AR_ROOF")
+            if b == "G":      # ridge carried by struts from the posts on axes 2 and 3
+                for i in inner:
+                    line(sp, (i + ox, st + 100 + oy), (um + ox, rz - 300 + oy), "AR_ROOF")
             for uu in (u0 + 190, u1 - 190):
-                line(sp, (uu + ox, st + oy), (uu + ox, zr - 150 + oy), "AR_ROOF")
+                rect(sp, uu - 90 + ox, st + EAVE - 180 + oy, uu + 90 + ox, st + EAVE + oy, "AR_ROOF")
+            for side, uu, ov in ((-1, u0, oa), (1, u1, ob)):      # gutters
+                gx = uu + side * ov
+                sp.add_arc((gx + side * 70 + ox, ez - ov * SLOPE - 60 + oy), 70, 180, 360, dxfattribs={"layer": "AR_ROOF"})
+        else:
+            zr = roof_z(b, coord)
+            ga, gb = GOV[b]
+            pline(sp, [(u0 - ga + ox, zr + oy), (u1 + gb + ox, zr + oy)], "AR_ROOF", lw=70)
+            pline(sp, [(u0 - ga + ox, zr - 200 + oy), (u1 + gb + ox, zr - 200 + oy)], "AR_ROOF")
+            if abs(coord - ridge_x(b)) > 200:
+                line(sp, (u0 - ga + ox, rz + oy), (u1 + gb + ox, rz + oy), "AR_ROOF")
+            n = max(3, round((u1 - u0) / 3000))
+            for i in range(1, n):
+                uu = u0 + (u1 - u0) * i / n
+                line(sp, (uu + ox, st + oy), (uu + ox, zr - 200 + oy), "AR_ROOF")
         text(sp, M.BLOCKS[b]["name"], ((u0 + u1) / 2 + ox, GR - 2300 + oy), h=2.0 * sc)
         # axes under the section
-        for lab, a in (M.AXES[b]["x"] if axis == "x" else M.AXES[b]["y"]):
+        axl = M.AXES[b]["x"] if axis == "x" else M.AXES[b]["y"]
+        for lab, a in axl:
             line(sp, (a + ox, GR - 2800 + oy), (a + ox, GR - 3600 + oy), "AR_AXES")
-            axis_bubble(sp, (a + ox, GR - 3600 - (3.5 + (7.2 if lab == "3" else 0)) * sc + oy), lab, 3.5 * sc, h=2.4 * sc)
-            if lab == "3":
-                line(sp, (a + ox, GR - 3600 + oy), (a + ox, GR - 3600 - 7.2 * sc + oy), "AR_AXES")
-        axs = [a for _, a in (M.AXES[b]["x"] if axis == "x" else M.AXES[b]["y"])]
-        chain(sp, [a + ox for a in axs], GR - 2800 + oy, GR - 3100 + oy, sc, True)
-        # height chain on the left of each block
-        zs = [GR, 0]
-        for fl in range(1, n + 1):
-            zs += [floor_z(b, fl), floor_z(b, fl) + clear, floor_z(b, fl) + clear + 220]
+            axis_bubble(sp, (a + ox, GR - 3600 - 3.5 * sc + oy), lab, 3.5 * sc, h=2.4 * sc)
+        chain(sp, [a + ox for _, a in axl], GR - 2800 + oy, GR - 3100 + oy, sc, True)
         if u0 == umin:
-            chain(sp, [z + oy for z in zs], u0 + ox, u0 - 900 + ox, sc, False, min_seg=200)
+            chain(sp, [z + oy for z in (GR, 0, clear, clear + 220)], u0 + ox, u0 - 900 + ox, sc, False, min_seg=200)
     line(sp, (umin - 2500 + ox, GR + oy), (umin + ox, GR + oy), "AR_WALLS_BEARING", lw=70)
     line(sp, (umax + ox, GR + oy), (umax + 3500 + ox, GR + oy), "AR_WALLS_BEARING", lw=70)
-    zs = sorted(set([GR, 0.0] + [v for b in blocks for v in ([floor_z(b, f) for f in range(1, nfl(b, stage) + 1)] +
-                                                              [floor_z(b, f) + (M.H_CLEAR if b == "H" else M.KG_CLEAR) * 1000 for f in range(1, nfl(b, stage) + 1)] +
-                                                              [slab_top(b, stage), roof_hi(b, stage) + 300])]))
-    zs = thin_marks(zs, 4.2 * sc, prio=(0.0,) + tuple(floor_z(b, 2) for b in blocks if nfl(b, stage) == 2))
+    zs = sorted(set([GR, 0.0] + [v for b in blocks for v in (clear_h(b), slab_top(b), roof_hi(b))]))
+    zs = thin_marks(zs, 4.2 * sc)
     for z in zs:
-        line(sp, (umax + 400 + ox, z + oy), (umax + 2600 + ox, z + oy), "AR_THIN")
+        line(sp, (umax + 700 + ox, z + oy), (umax + 2600 + ox, z + oy), "AR_THIN")
         level_mark(sp, (umax + 2000 + ox, z + oy), z / 1000, s=sc, h=2.0)
     return umin, umax
 
 
-def draw_roof(sp, stage, off=(0, 0), sc=200):
+def _arrow(sp, a, b, off, sc):
+    (ax, ay), (bx, by) = a, b
     ox, oy = off
-    for b, d in M.BLOCKS.items():
+    pline(sp, [(ax + ox, ay + oy), (bx + ox, by + oy)], "AR_TEXT", lw=35)
+    dx, dy = (bx - ax), (by - ay); L = math.hypot(dx, dy); dx, dy = dx / L, dy / L
+    hatch_poly(sp, [(bx + ox, by + oy), (bx - dx * 4 * sc - dy * 1.2 * sc + ox, by - dy * 4 * sc + dx * 1.2 * sc + oy),
+                    (bx - dx * 4 * sc + dy * 1.2 * sc + ox, by - dy * 4 * sc - dx * 1.2 * sc + oy)], solid=True, color=7, layer="AR_TEXT")
+
+
+def draw_roof(sp, off=(0, 0), sc=200, blocks=None):
+    ox, oy = off
+    for b in (blocks or M.BLOCKS):
+        d = M.BLOCKS[b]
         x0, y0, x1, y1 = d["r"]
-        r = ROOF[b]
-        rect(sp, x0 + ox, y0 + oy, x1 + ox, y1 + oy, "AR_WALLS_BEARING", lw=50)
-        # roof edge with eaves overhang on the low side
-        ex0, ey0, ex1, ey1 = x0, y0, x1, y1
-        if r["axis"] == "y":
-            ey1 += 300
-            gut = [(x0, y1 + 300), (x1, y1 + 300)]; dps = [(x0 + 400, y1 + 300), (x1 - 400, y1 + 300)]
-            arrow = [((x0 + x1) / 2, y0 + 1500), ((x0 + x1) / 2, y1 - 1500)]
-            par = [[(x0, y0 + 380), (x1, y0 + 380)]]
-        else:
-            ex0 -= 300
-            gut = [(x0 - 300, y0), (x0 - 300, y1)]; dps = [(x0 - 300, y0 + 400), (x0 - 300, y1 - 400)]
-            arrow = [(x1 - 1500, (y0 + y1) / 2), (x0 + 1500, (y0 + y1) / 2)]
-            par = [[(x1 - 380, y0), (x1 - 380, y1)]]
+        xm = ridge_x(b)
+        oa, ob = OVH[b]; ga, gb = GOV[b]
+        ex0, ex1, ey0, ey1 = x0 - oa, x1 + ob, y0 - ga, y1 + gb
+        hatch_poly(sp, [(ex0 + ox, ey0 + oy), (ex1 + ox, ey0 + oy), (ex1 + ox, ey1 + oy), (ex0 + ox, ey1 + oy)], pattern="LINE", scale=sc * 1.2, angle=0, layer="AR_HATCH")
         rect(sp, ex0 + ox, ey0 + oy, ex1 + ox, ey1 + oy, "AR_ROOF", lw=35)
-        hatch_poly(sp, [(ex0 + ox, ey0 + oy), (ex1 + ox, ey0 + oy), (ex1 + ox, ey1 + oy), (ex0 + ox, ey1 + oy)], pattern="LINE", scale=sc * 1.2,
-                   angle=90 if r["axis"] == "y" else 0, layer="AR_HATCH")
-        pline(sp, [(p[0] + ox, p[1] + oy) for p in gut], "AR_ROOF", lw=70, color=5)
-        for p in dps:
-            sp.add_circle((p[0] + ox, p[1] + oy), 1.2 * sc, dxfattribs={"layer": "AR_ROOF", "color": 5})
-        for pr in par:
-            pline(sp, [(p[0] + ox, p[1] + oy) for p in pr], "AR_WALLS_BEARING", lw=35)
-        (ax, ay), (bx, by) = arrow
-        pline(sp, [(ax + ox, ay + oy), (bx + ox, by + oy)], "AR_TEXT", lw=35)
-        dx, dy = (bx - ax), (by - ay); L = math.hypot(dx, dy); dx, dy = dx / L, dy / L
-        hatch_poly(sp, [(bx + ox, by + oy), (bx - dx * 4 * sc - dy * 1.2 * sc + ox, by - dy * 4 * sc + dx * 1.2 * sc + oy),
-                        (bx - dx * 4 * sc + dy * 1.2 * sc + ox, by - dy * 4 * sc - dx * 1.2 * sc + oy)], solid=True, color=7, layer="AR_TEXT")
-        cx, cy = (ax + bx) / 2 + ox, (ay + by) / 2 + oy
-        hatch_poly(sp, [(cx - 16 * sc, cy - 7 * sc), (cx + 16 * sc, cy - 7 * sc), (cx + 16 * sc, cy + 7 * sc), (cx - 16 * sc, cy + 7 * sc)], solid=True, color=255, layer="AR_HATCH")
-        text(sp, d["name"], (cx, cy + 4 * sc), h=2.2 * sc)
-        text(sp, f"i = 10,5 % (6°); {nfl(b, stage)} эт.", (cx, cy), h=2.0 * sc)
-        text(sp, f"конёк {fm(roof_hi(b, stage) / 1000, 3)}; карниз {fm((slab_top(b, stage) + EAVE) / 1000, 3)}", (cx, cy - 4 * sc), h=2.0 * sc)
-        for (xa, ya) in [(x0 + 1200, y0 + 900)] + ([(x0 + 5000, y0 + 900), (x0 + 11000, y0 + 900)] if b == "G" else []):
-            rect(sp, xa + ox, ya + oy, xa + 600 + ox, ya + 600 + oy, "AR_ROOF")
-            line(sp, (xa + ox, ya + oy), (xa + 600 + ox, ya + 600 + oy), "AR_ROOF")
-        chain(sp, [x0 + ox, x1 + ox], y0 + oy, y0 - 4 * sc + oy, sc, True)
-        chain(sp, [y0 + oy, y1 + oy], x1 + ox, x1 + 5 * sc + ox, sc, False)
-    if stage == 2:
-        e = M.ESC; l = e["landing"]
-        rect(sp, l[0] - 150 + ox, l[1] + oy, 30000 + ox, l[3] + 150 + oy, "AR_ROOF", lt="DASH", ltscale=sc / 6)
-        rect(sp, e["x0"] - 150 + ox, l[3] + oy, 30000 + ox, e["y_top"] + 24 * e["tread"] + 300 + oy, "AR_ROOF", lt="DASH", ltscale=sc / 6)
-        text(sp, "навес наружной лестницы", (e["x0"] - 2 * sc + ox, 14500 + oy), h=1.8 * sc, rot=90)
-    # house roof drainage on its own strip: gutter - 2 downpipes - tray along the SE boundary - outlet to the street
-    hx0, hy0, hx1, hy1 = M.BLOCKS["H"]["r"]
-    pline(sp, [(hx1 - 400 + ox, hy1 + 300 + oy), (hx1 - 400 + ox, 19600 + oy), (300 + ox, 19600 + oy)], "AR_ROOF", color=5, lt="DASH", ltscale=sc / 8)
-    pline(sp, [(hx0 + 400 + ox, hy1 + 300 + oy), (hx0 + 400 + ox, 19600 + oy)], "AR_ROOF", color=5, lt="DASH", ltscale=sc / 8)
-    hatch_poly(sp, [(300 + ox, 19600 + oy), (300 + 4 * sc + ox, 19600 + 1.2 * sc + oy), (300 + 4 * sc + ox, 19600 - 1.2 * sc + oy)], solid=True, color=5, layer="AR_ROOF")
-    text(sp, "лоток 200×150, i = 0,005 → выпуск в уличный арык", (6500 + ox, 19600 - 2.6 * sc + oy), h=1.6 * sc, color=5)
+        rect(sp, x0 + ox, y0 + oy, x1 + ox, y1 + oy, "AR_WALLS_BEARING", lt="DASH", ltscale=sc / 8)
+        line(sp, (xm + ox, ey0 + oy), (xm + ox, ey1 + oy), "AR_ROOF", lw=70)                    # ridge
+        for xe in (ex0, ex1):                                                                 # gutters and downpipes
+            pline(sp, [(xe + ox, ey0 + oy), (xe + ox, ey1 + oy)], "AR_ROOF", lw=70, color=5)
+            for yy in (y0 + 500, y1 - 500):
+                sp.add_circle((xe + ox, yy + oy), 1.2 * sc, dxfattribs={"layer": "AR_ROOF", "color": 5})
+        if b == "G":                                                                          # fire-wall parapet on the SE boundary
+            hatch_poly(sp, [(x0 + ox, y1 - 380 + oy), (x1 + ox, y1 - 380 + oy), (x1 + ox, y1 + oy), (x0 + ox, y1 + oy)], solid=True, color=253, layer="AR_HATCH")
+            rect(sp, x0 + ox, y1 - 380 + oy, x1 + ox, y1 + oy, "AR_WALLS_BEARING", lw=35)
+        for k, ya in enumerate(((y0 * 3 + y1) / 4, (y0 + y1 * 3) / 4)):
+            _arrow(sp, (xm - 600, ya), (x0 + 1200, ya), off, sc)
+            _arrow(sp, (xm + 600, ya), (x1 - 1200, ya), off, sc)
+        for cx in ((x0 + xm) / 2, (xm + x1) / 2):
+            cy = (y0 + y1) / 2
+            hatch_poly(sp, [(cx - 11 * sc + ox, cy - 6 * sc + oy), (cx + 11 * sc + ox, cy - 6 * sc + oy), (cx + 11 * sc + ox, cy + 6 * sc + oy), (cx - 11 * sc + ox, cy + 6 * sc + oy)],
+                       solid=True, color=255, layer="AR_HATCH")
+            text(sp, f"i = {fm(SLOPE * 100, 1)} % ({M.PITCH:g}°)", (cx + ox, cy + 2.5 * sc + oy), h=2.0 * sc)
+            text(sp, f"карниз {fm(eave_z(b) / 1000, 3)}", (cx + ox, cy - 2.5 * sc + oy), h=2.0 * sc)
+        cy = y0 + (y1 - y0) * 0.5
+        text(sp, f"конёк {fm(roof_hi(b) / 1000, 3)}", (xm + 3 * sc + ox, y0 + 12 * sc + oy), h=2.0 * sc, rot=90)
+        text(sp, d["name"], (xm + 3 * sc + ox, y1 - 14 * sc + oy), h=2.2 * sc, rot=90)
+        for ya in (y0 + 2500,) + ((y1 - 2500,) if b == "G" else ()):                          # attic hatch / vents
+            rect(sp, xm + 900 + ox, ya + oy, xm + 1500 + ox, ya + 600 + oy, "AR_ROOF")
+            line(sp, (xm + 900 + ox, ya + oy), (xm + 1500 + ox, ya + 600 + oy), "AR_ROOF")
+        chain(sp, [x0 + ox, xm + ox, x1 + ox], y0 + oy, y0 - 6 * sc + oy, sc, True)
+        chain(sp, [y0 + oy, y1 + oy], x1 + ox, x1 + (8 if b == "G" else 5) * sc + ox, sc, False)

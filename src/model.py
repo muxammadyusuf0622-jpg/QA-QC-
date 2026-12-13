@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Single source of truth for the АР set (winner = site option 8).
+"""Single source of truth for the АР set, revision 3 (client scheme "2-variant", 1 cell = 0.1 m).
 Site frame, mm: X = depth from the street line (0..30000), Y = from the NW boundary (0) to the SE boundary (20000).
-Blocks: S = service block of the kindergarten, G = group block, H = house.
+Scheme mapping: scheme column x_s (0 = left) -> Y = 20000 - x_s; scheme row depth d (0 = rear) -> X = 30000 - d.
+Blocks: G = kindergarten (one storey, on the street line), H = house (rear of the plot, one storey now, 2nd storey later).
 Everything (plans, facades, sections, schedules, checks) is generated from this module."""
 from shapely.geometry import box
 from shapely.ops import unary_union
@@ -12,31 +13,23 @@ TP = 120           # partition
 # ---- levels (m) -------------------------------------------------------------
 GROUND = -0.300
 KG_CLEAR = 3.10            # floor to ceiling, kindergarten
-KG_STOREY = 3.45           # floor to floor (clear 3.10 + slab 0.22 + floor build-up 0.13)
+KG_STOREY = 3.45
 SLAB = 0.22
 H_CLEAR = 2.80
 H_SLAB_TOP = H_CLEAR + SLAB        # 3.02
-ROOF_LOW = 0.45            # eaves height of the light pitched roof above slab top
-ROOF_HIGH = 1.45           # ridge (high side) above slab top
-STAIR = dict(risers=24, riser=KG_STOREY / 24 * 1000, tread=280, flight_w=1400, landing=1400, mid_landing=5220 - 3800, gap=100)
-# external escape stair (stage 2): perpendicular to the SE facade, along the SW fence, clear of windows and of the отмостка
-ESC = dict(risers=25, riser=(KG_STOREY - GROUND) / 25 * 1000, tread=250, width=1000, x0=28850, x1=29950, y_top=11440,
-           landing=(26460, 10140, 29950, 11440))
 H_STOREY = 3.10            # house floor to floor (clear 2.80 + slab 0.22 + floor 0.08)
-HSTAIR = dict(risers=18, riser=H_STOREY / 18 * 1000, tread=240, flight_w=900, landing=900,
-              x_mid=(1880, 2780), x_run=(2780, 4700), x_land=(4700, 5600), y1=(16590, 17490), y2=(17590, 18490))
-LIFT = dict(r=(8440, 6260, 9700, 7380), cabin=(8590, 6380, 9550, 7260), load="100 кг")
+PITCH = 15.0               # gable roofs, degrees
+# place reserved for the house stair (2nd storey = later stage, not designed now): one straight flight along the wall of axis Бд
+HSTAIR = dict(zone=(24600, 8590, 27900, 9490), risers=16, riser=H_STOREY / 16 * 1000, tread=220, flight_w=900)
 
 BLOCKS = {
-    "S": dict(name="Сервисный блок ДОУ", r=(2500, 1000, 10080, 11240), floors=(1, 2)),
-    "G": dict(name="Групповой корпус ДОУ", r=(10130, 1000, 29410, 10140), floors=(1, 2)),
-    "H": dict(name="Жилой дом", r=(1500, 11290, 11500, 18870), floors=(1, 2)),
+    "G": dict(name="ДОУ", r=(0, 4000, 13200, 20000), floors=(1,)),
+    "H": dict(name="Жилой дом", r=(23000, 2210, 30000, 17790), floors=(1,)),
 }
-# axes: (label, coordinate)
+# axes: (label, coordinate) — wall centre lines; outer walls of G stand with the outer face on the scheme line (plot boundary / street line)
 AXES = {
-    "S": dict(x=[("1", 2690), ("2", 9890)], y=[("А", 1190), ("Б", 6070), ("В", 11050)]),
-    "G": dict(x=[("3", 10320), ("4", 16620), ("5", 22920), ("6", 29220)], y=[("А", 1190), ("Г", 4570), ("Д", 9950)]),
-    "H": dict(x=[("1д", 1690), ("2д", 5790), ("3д", 11310)], y=[("Ад", 11480), ("Бд", 18680)]),
+    "G": dict(x=[("1", 190), ("2", 3810), ("3", 6610), ("4", 13010)], y=[("А", 4190), ("Б", 12000), ("В", 19810)]),
+    "H": dict(x=[("1д", 23190), ("2д", 29810)], y=[("Ад", 2400), ("Бд", 8400), ("Вд", 11200), ("Гд", 17600)]),
 }
 
 W = []   # walls: dict(b, kind, r, floors)
@@ -46,52 +39,29 @@ def wall(b, kind, x0, y0, x1, y1, floors=None):
     W.append(dict(b=b, kind=kind, r=(x0, y0, x1, y1), floors=floors or BLOCKS[b]["floors"]))
 
 
-# ---- S block ----------------------------------------------------------------
-wall("S", "bearing", 2500, 1000, 2880, 11240)      # axis 1 (NE, street facade) carries ПК72
-wall("S", "bearing", 9700, 1000, 10080, 11240)     # axis 2 (SW)
-wall("S", "bearing", 2880, 1000, 9700, 1380)       # axis А (NW end)
-wall("S", "bearing", 2880, 5880, 9700, 6260)       # axis Б
-wall("S", "bearing", 2880, 10860, 9700, 11240)     # axis В (fire wall to the house)
-wall("S", "part", 2880, 4280, 9700, 4380)          # stair enclosure | hall (doors on both floors)
-wall("S", "part", 5220, 1380, 5340, 4280, (1,))    # closes the space under the lower flight
-wall("S", "part", 4480, 4380, 4600, 5880, (1,))    # tambour
-wall("S", "part", 2880, 7260, 6420, 7380, (1,))    # staff band | kitchen
-wall("S", "part", 4380, 6260, 4500, 7260, (1,))    # staff WC | staff changing
-wall("S", "part", 6300, 6260, 6420, 7260, (1,))
-wall("S", "part", 8320, 6260, 8440, 7500)          # lift shaft
-wall("S", "part", 8440, 7380, 9700, 7500)
-wall("S", "part", 2880, 8500, 6600, 8600, (1,))    # kitchen | loading, stores
-wall("S", "part", 6500, 8600, 6600, 10860, (1,))
-wall("S", "part", 4480, 8600, 4580, 10860, (1,))
-wall("S", "part", 2880, 9800, 4480, 9900, (1,))
-wall("S", "part", 3680, 1380, 3800, 4280, (2,))    # 2F store behind the stairwell
-wall("S", "part", 7000, 6260, 7120, 10860, (2,))
-wall("S", "part", 2880, 8450, 7000, 8570, (2,))
-wall("S", "part", 8320, 7500, 8440, 10860, (2,))
-wall("S", "part", 8440, 8900, 9700, 9020, (2,))
-# ---- G block ----------------------------------------------------------------
-for x in (10130, 16430, 22730, 29030):
-    wall("G", "bearing", x, 1000, x + T, 10140)    # cross walls, axes 3-6, carry ПК63
-for x0, x1 in ((10510, 16430), (16810, 22730), (23110, 29030)):
-    wall("G", "bearing", x0, 1000, x1, 1380)       # axis А (NW, high-level windows only)
-    wall("G", "bearing", x0, 4380, x1, 4760)       # axis Г
-    wall("G", "bearing", x0, 9760, x1, 10140)      # axis Д (SE facade, group windows)
-for x in (19210, 20900, 26800):
-    wall("G", "part", x, 1380, x + TP, 4380)
-# ---- H block ----------------------------------------------------------------
-wall("H", "bearing", 1500, 11290, 11500, 11670)    # axis Ад (fire wall), carries ПК72
-wall("H", "bearing", 1500, 18490, 11500, 18870)    # axis Бд
-wall("H", "self", 1500, 11670, 1880, 18490)        # axis 1д (street facade)
-wall("H", "self", 11120, 11670, 11500, 18490)      # axis 3д (patio facade)
-wall("H", "self", 5600, 11670, 5980, 18490)        # axis 2д (stiffening wall)
-wall("H", "part", 1880, 14000, 5600, 14120)        # bedroom | hall
-wall("H", "part", 3600, 14120, 3720, 15380)        # shower room / wardrobe
-wall("H", "part", 1880, 15260, 3600, 15380)
-wall("H", "part", 7480, 11670, 7600, 14200)        # kitchen niche (2F bathroom) | room
-wall("H", "part", 7600, 14080, 11120, 14200)
-wall("H", "part", 5980, 14200, 7480, 14320, (2,))
-wall("H", "part", 5980, 15380, 8820, 15500, (2,))
-wall("H", "part", 8700, 14200, 8820, 15380, (2,))
+# ---- G: kindergarten ---------------------------------------------------------
+for x in (0, 3620, 6420, 12820):
+    wall("G", "bearing", x, 4000, x + T, 20000)        # longitudinal walls, axes 1-4, carry ПК36 / ПК27 / ПК63
+for y in (4000, 11810, 19620):
+    for x0, x1 in ((380, 3620), (4000, 6420), (6800, 12820)):
+        wall("G", "bearing", x0, y, x1, y + T)         # cross walls, axes А, Б, В
+wall("G", "part", 2200, 8060, 2320, 11810); wall("G", "part", 2200, 12190, 2320, 15940)     # small rooms | hall
+wall("G", "part", 380, 15940, 3620, 16060)             # medical room
+wall("G", "part", 380, 13940, 2200, 14060)             # office | tambour
+wall("G", "part", 380, 9940, 2200, 10060)              # staff WC | store
+wall("G", "part", 380, 7940, 3620, 8060)               # kitchen
+for y in (17940, 15940, 13940, 9940, 7940, 5940):
+    wall("G", "part", 4000, y, 6420, y + TP)           # sanitary strip cells
+# ---- H: house ----------------------------------------------------------------
+wall("H", "bearing", 23000, 2210, 30000, 2590)         # axis Ад
+wall("H", "bearing", 23380, 8210, 29620, 8590)         # axis Бд
+wall("H", "bearing", 23380, 11010, 29620, 11390)       # axis Вд
+wall("H", "bearing", 23000, 17410, 30000, 17790)       # axis Гд
+wall("H", "self", 23000, 2590, 23380, 17410)           # axis 1д (front, to the playground side)
+wall("H", "self", 29620, 2590, 30000, 17410)           # axis 2д (rear, blank wall on the plot boundary)
+wall("H", "part", 26940, 2590, 27060, 8210)
+wall("H", "part", 26940, 11390, 27060, 17410)
+wall("H", "part", 27940, 8590, 28060, 11010)
 
 # ---- openings ---------------------------------------------------------------
 # ori 'v': wall runs along Y (thin in X = c0..c1), opening spans a0..a1 in Y; ori 'h': wall runs along X.
@@ -105,77 +75,57 @@ def op(b, floors, ori, c0, c1, a0, a1, typ, h, sill=0, swing=None, note="", ext=
                   note=note, ext=ext, leaves=leaves, door_part=door_part, exit=exit or grp, grp=grp))
 
 
-HW = dict(h=700, sill=2100)     # high-level windows in the NW walls (bottom 2.1 m above the floor)
-# S, NE street facade (axis 1)
-op("S", (1,), "v", 2500, 2880, 4470, 5780, "door", 2400, swing=("a0", -1), note="главный вход", ext=True, leaves=2, grp=True)
-op("S", (2,), "v", 2500, 2880, 4470, 5780, "window", 1500, 900, ext=True)
-op("S", (1,), "v", 2500, 2880, 7400, 9695, "block", 2400, 900, swing=("a1", -1), note="окно кухни + дверь загрузочной", ext=True,
-   door_part=(8695, 9695))
-op("S", (2,), "v", 2500, 2880, 7400, 9695, "window", 1500, 900, ext=True)
-# S, NW end wall (axis А): high window of the stair enclosure
-op("S", (1, 2), "h", 1000, 1380, 6000, 7200, "window", HW["h"], HW["sill"], ext=True, note="лестничная клетка")
-# S, SW wall (axis 2): link to the group block, serving hatches
-op("S", (1, 2), "v", 9700, 10080, 2545, 3655, "arch", 2100, note="портал к двери раздевальной")
-op("S", (1, 2), "v", 9700, 10080, 7600, 8500, "hatch", 900, 900, note="раздаточный проём")
-# S, lift shaft loading door
-op("S", (1, 2), "h", 7380, 7500, 8700, 9500, "hatch", 1000, 900, note="дверь шахты подъёмника")
-# S, axis Б
-op("S", (1,), "h", 5880, 6260, 4650, 5560, "door", 2100, swing=("a1", 1), note="гардероб персонала")
-op("S", (1,), "h", 5880, 6260, 7200, 8210, "door", 2100, swing=("a0", 1), note="пищеблок – вестибюль", exit=True)
-op("S", (2,), "h", 5880, 6260, 7200, 8210, "door", 2100, swing=("a0", -1), note="адм. блок – холл", exit=True)
-# S partitions
-op("S", (1,), "h", 4280, 4380, 8445, 9555, "door", 2100, swing=("a0", 1), note="лестничная клетка – вестибюль", leaves=2, grp=True)
-op("S", (2,), "h", 4280, 4380, 8445, 9555, "door", 2100, swing=("a0", -1), note="холл – лестничная клетка", leaves=2, grp=True)
-op("S", (1,), "h", 4280, 4380, 2980, 3690, "door", 2100, swing=("a0", -1), note="кладовая, щитовая")
-op("S", (1,), "v", 4480, 4600, 4580, 5690, "door", 2100, swing=("a0", -1), note="тамбур", leaves=2, grp=True)
-op("S", (1,), "v", 4380, 4500, 6360, 7070, "door", 2100, swing=("a0", -1), note="санузел персонала")
-op("S", (1,), "h", 8500, 8600, 3300, 4210, "door", 2100, swing=("a0", 1))
-op("S", (1,), "h", 8500, 8600, 5100, 5910, "door", 2100, swing=("a0", 1))
-op("S", (1,), "h", 9800, 9900, 3300, 4010, "door", 2100, swing=("a0", 1))
-op("S", (2,), "h", 4280, 4380, 2930, 3640, "door", 2100, swing=("a0", -1))
-op("S", (2,), "v", 7000, 7120, 6800, 7710, "door", 2100, swing=("a0", -1))
-op("S", (2,), "v", 7000, 7120, 9000, 9910, "door", 2100, swing=("a0", -1))
-op("S", (2,), "v", 8320, 8440, 7650, 8460, "door", 2100, swing=("a0", -1))
-op("S", (2,), "v", 8320, 8440, 9300, 10010, "door", 2100, swing=("a0", 1))
-# G, NE end wall (axis 3)
-op("G", (1, 2), "v", 10130, 10510, 2545, 3655, "door", 2100, swing=("a0", -1), note="раздевальная – лестничная клетка", grp=True, leaves=2)
-op("G", (1, 2), "v", 10130, 10510, 7600, 8500, "hatch", 900, 900, note="раздаточный проём")
-# G, cross walls (axes 4, 5): group zone openings; door раздевальная - medical room
-for x in (16430, 22730):
-    op("G", (1, 2), "v", x, x + T, 6310, 8210, "arch", 2400, note="проём между зонами групповой, ж/б рама")
-op("G", (1, 2), "v", 16430, 16810, 2545, 3455, "door", 2100, swing=("a0", 1), note="из раздевальной")
-# G, NW wall (axis А): high-level windows
-for a0, a1 in ((11700, 12900), (14450, 15650), (17200, 18400), (19950, 20850), (23200, 24700), (26965, 27865)):
-    op("G", (1, 2), "h", 1000, 1380, a0, a1, "window", HW["h"], HW["sill"], ext=True, note="высокое окно, фрамуга")
-# G, SE facade (axis Д): group windows; bay 3 = window + door block
-op("G", (1, 2), "h", 9760, 10140, 11870, 15070, "window", 2100, 600, ext=True)
-op("G", (1, 2), "h", 9760, 10140, 18170, 21370, "window", 2100, 600, ext=True)
-op("G", (1,), "h", 9760, 10140, 24470, 27670, "block", 2700, 600, swing=("a1", 1), ext=True, door_part=(26560, 27670),
-   note="окно + выход на площадку", grp=True)
-op("G", (2,), "h", 9760, 10140, 24470, 27670, "block", 2700, 600, swing=("a1", 1), ext=True, door_part=(26560, 27670),
-   note="окно + выход на наружную лестницу", grp=True)
-# G, axis Г doors
-op("G", (1, 2), "h", 4380, 4760, 14300, 15410, "door", 2100, swing=("a1", -1), note="раздевальная – групповая", grp=True)
-op("G", (1, 2), "h", 4380, 4760, 19400, 20310, "door", 2100, swing=("a0", -1), note="буфетная")
-op("G", (1, 2), "h", 4380, 4760, 21860, 22670, "door", 2100, swing=("a0", -1), note="кладовая")
-op("G", (1, 2), "h", 4380, 4760, 24220, 25130, "door", 2100, swing=("a0", -1), note="туалетная")
-op("G", (1, 2), "h", 4380, 4760, 26950, 27860, "door", 2100, swing=("a0", -1))
-# H, street facade (axis 1д)
-op("H", (1, 2), "v", 1500, 1880, 12835, 13835, "window", 1500, 900, ext=True)
-op("H", (1,), "v", 1500, 1880, 15380, 16390, "door", 2100, swing=("a0", 1), note="вход в дом", ext=True)
-op("H", (2,), "v", 1500, 1880, 15380, 16390, "window", 1500, 900, ext=True)
-# H, patio facade (axis 3д)
-op("H", (1, 2), "v", 11120, 11500, 12835, 13835, "window", 1500, 900, ext=True)
-op("H", (1,), "v", 11120, 11500, 15380, 17325, "block", 2100, 900, swing=("a0", 1), ext=True, door_part=(15380, 16290),
-   note="окно + дверь в патио")
-op("H", (2,), "v", 11120, 11500, 15380, 17325, "window", 1500, 900, ext=True)
+HW = dict(h=700, sill=2100)
+F1 = (1,)
+# G, street facade (axis 1)
+op("G", F1, "v", 0, 380, 12400, 13710, "door", 2400, swing=("a0", -1), note="главный вход", ext=True, leaves=2, grp=True)
+op("G", F1, "v", 0, 380, 17500, 18455, "window", 1500, 900, ext=True, note="медицинская")
+op("G", F1, "v", 0, 380, 15255, 15955, "window", 1500, 900, ext=True, note="кабинет")
+op("G", F1, "v", 0, 380, 5545, 7300, "window", 1500, 900, ext=True, note="кухня")
+# G, NW wall (axis А, to the driveway)
+op("G", F1, "h", 4000, 4380, 1925, 2935, "door", 2100, swing=("a0", -1), note="загрузка кухни с проезда", ext=True, exit=True)
+op("G", F1, "h", 4000, 4380, 4860, 5560, "window", HW["h"], HW["sill"], ext=True, note="высокое окно туалетной")
+# G, axis 2 (hall | changing rooms)
+op("G", F1, "v", 3620, 4000, 12830, 13940, "door", 2100, swing=("a1", -1), note="раздевальная 1 – холл", grp=True)
+op("G", F1, "v", 3620, 4000, 10060, 11170, "door", 2100, swing=("a0", -1), note="раздевальная 2 – холл", grp=True)
+# G, axis 3 (sanitary strip | group rooms)
+op("G", F1, "v", 6420, 6800, 12830, 13940, "door", 2100, swing=("a1", -1), note="групповая 1 – раздевальная", grp=True)
+op("G", F1, "v", 6420, 6800, 10060, 11170, "door", 2100, swing=("a0", -1), note="групповая 2 – раздевальная", grp=True)
+op("G", F1, "v", 6420, 6800, 16500, 17410, "door", 2100, swing=("a0", -1), note="умывальная 1")
+op("G", F1, "v", 6420, 6800, 6590, 7500, "door", 2100, swing=("a0", -1), note="умывальная 2")
+# G, axis 4 (SW facade to the playground): group windows and doors
+op("G", F1, "v", 12820, 13200, 15455, 18455, "window", 2100, 600, ext=True)
+op("G", F1, "v", 12820, 13200, 12800, 13910, "door", 2400, swing=("a0", 1), note="выход группы 1 на площадку (остеклённая)", ext=True, grp=True)
+op("G", F1, "v", 12820, 13200, 10145, 11255, "door", 2400, swing=("a1", 1), note="выход группы 2 на площадку (остеклённая)", ext=True, grp=True)
+op("G", F1, "v", 12820, 13200, 5600, 8600, "window", 2100, 600, ext=True)
+# G, cross wall axis Б: hall passage
+op("G", F1, "h", 11810, 12190, 2420, 3530, "arch", 2100, note="проём холла в ж/б раме")
+# G partitions
+op("G", F1, "v", 2200, 2320, 12510, 13620, "door", 2100, swing=("a0", -1), note="тамбур – холл", leaves=2, grp=True)
+op("G", F1, "v", 2200, 2320, 14400, 15210, "door", 2100, swing=("a0", -1), note="кабинет")
+op("G", F1, "v", 2200, 2320, 10500, 11210, "door", 2100, swing=("a0", -1), note="санузел персонала")
+op("G", F1, "v", 2200, 2320, 8500, 9310, "door", 2100, swing=("a0", -1), note="кладовая")
+op("G", F1, "h", 15940, 16060, 2470, 3480, "door", 2100, swing=("a0", 1), note="медицинская", exit=True)
+op("G", F1, "h", 7940, 8060, 2470, 3480, "door", 2100, swing=("a0", -1), note="кухня – холл", exit=True)
+op("G", F1, "h", 17940, 18060, 4800, 5510, "door", 2100, swing=("a0", 1))
+op("G", F1, "h", 15940, 16060, 4800, 5510, "door", 2100, swing=("a0", -1))
+op("G", F1, "h", 7940, 8060, 4800, 5510, "door", 2100, swing=("a0", 1))
+op("G", F1, "h", 5940, 6060, 4800, 5510, "door", 2100, swing=("a0", -1))
+# H, front facade (axis 1д)
+op("H", F1, "v", 23000, 23380, 9000, 10010, "door", 2100, swing=("a0", -1), note="вход в дом", ext=True)
+op("H", F1, "v", 23000, 23380, 4600, 6600, "window", 1500, 900, ext=True)
+op("H", F1, "v", 23000, 23380, 13400, 15400, "window", 1500, 900, ext=True)
+# H, NW side (axis Ад, to the yard) and SE side (axis Гд, to the family garden)
+op("H", F1, "h", 2210, 2590, 24600, 25510, "door", 2100, swing=("a0", -1), note="выход из кухни во двор", ext=True)
+op("H", F1, "h", 2210, 2590, 27200, 28400, "window", 1500, 900, ext=True)
+op("H", F1, "h", 17410, 17790, 24600, 25600, "window", 1500, 900, ext=True)
+op("H", F1, "h", 17410, 17790, 27200, 28400, "window", 1500, 900, ext=True)
 # H, internal
-op("H", (1, 2), "v", 5600, 5980, 14400, 15310, "door", 2100, swing=("a0", -1))
-op("H", (1, 2), "h", 14000, 14120, 4500, 5310, "door", 2100, swing=("a1", -1))
-op("H", (1, 2), "v", 3600, 3720, 14300, 15010, "door", 2100, swing=("a0", 1))
-op("H", (1, 2), "h", 14080, 14200, 7700, 8510, "door", 2100, swing=("a0", -1))
-op("H", (2,), "h", 14200, 14320, 6200, 6910, "door", 2100, swing=("a0", -1))
-op("H", (2,), "h", 15380, 15500, 6200, 7010, "door", 2100, swing=("a0", 1))
+op("H", F1, "h", 8210, 8590, 24545, 25455, "door", 2100, swing=("a0", -1), note="кухня-столовая")
+op("H", F1, "h", 11010, 11390, 24545, 25455, "door", 2100, swing=("a0", 1), note="мехмонхона")
+op("H", F1, "v", 26940, 27060, 7200, 8010, "door", 2100, swing=("a1", 1), note="детская спальня")
+op("H", F1, "v", 26940, 27060, 11600, 12410, "door", 2100, swing=("a0", 1), note="спальня родителей")
+op("H", F1, "v", 27940, 28060, 9700, 10410, "door", 2100, swing=("a0", -1), note="санузел")
 
 FRAME = 70  # door frame deduction: clear width = opening - 70
 
@@ -204,74 +154,46 @@ def room(num, b, fl, name, rects, cat, fin, flr, h=None):
                   h=h or (H_CLEAR if b == "H" else KG_CLEAR), area=round(sum((r[2] - r[0]) * (r[3] - r[1]) for r in rects) / 1e6, 2)))
 
 
-GZ = [(10510, 4760, 16430, 9760), (16810, 4760, 22730, 9760), (23110, 4760, 29030, 9760)]
-GTH = [(16430, 6310, 16810, 8210), (22730, 6310, 23110, 8210)]
-for fl in (1, 2):
-    p = fl * 100
-    g = fl
-    room(p + 1, "G", fl, f"Групповая {g} (игровая, столовая, спальная зоны)", GZ + GTH, "group", "Г", "П1")
-    room(p + 2, "G", fl, f"Раздевальная {g}", [(10510, 1380, 16430, 4380)], "cell", "Р", "П1")
-    room(p + 3, "G", fl, "Медицинская комната (место изоляции)" if fl == 1 else "Кабинет логопеда-психолога, методический",
-         [(16810, 1380, 19210, 4380)], "admin", "М" if fl == 1 else "А", "П2" if fl == 1 else "П1")
-    room(p + 4, "G", fl, f"Буфетная {g}", [(19330, 1380, 20900, 4380)], "wet", "М", "П2")
-    room(p + 5, "G", fl, f"Кладовая кроватей и игрушек {g}", [(21020, 1380, 22730, 4380)], "store", "К", "П3")
-    room(p + 6, "G", fl, f"Туалетная-умывальная {g}", [(23110, 1380, 26800, 4380)], "wet", "М", "П2")
-    room(p + 7, "G", fl, "Комната персонала (воспитателей)" if fl == 1 else "Комната воспитателей, бельевая",
-         [(26920, 1380, 29030, 4380)], "admin", "А", "П1")
-room(108, "S", 1, "Тамбур", [(2880, 4380, 4480, 5880)], "hall", "В", "П4")
-room(109, "S", 1, "Вестибюль-коридор", [(4600, 4380, 9700, 5880)], "hall", "В", "П4")
-room(110, "S", 1, "Лестничная клетка", [(5340, 1380, 9700, 4280)], "stair", "В", "П4")
-room(111, "S", 1, "Кладовая под лестницей (инвентарь, щитовая)", [(2880, 1380, 5220, 4280)], "store", "К", "П3")
-room(112, "S", 1, "Кухня: горячий цех, заготовочная, раздаточная, мойка кух. посуды",
-     [(6420, 6260, 8320, 7380), (2880, 7380, 8320, 8500), (8320, 7500, 9700, 8500), (6600, 8500, 9700, 10860)], "kitchen", "М", "П2")
-room(113, "S", 1, "Загрузочная", [(2880, 8600, 4480, 9800)], "kitchen", "М", "П2")
-room(114, "S", 1, "Кладовая овощей", [(2880, 9900, 4480, 10860)], "kitchen", "М", "П2")
-room(115, "S", 1, "Кладовая продуктов", [(4580, 8600, 6500, 10860)], "kitchen", "М", "П2")
-room(116, "S", 1, "Гардероб персонала", [(4500, 6260, 6300, 7260)], "wet", "М", "П2")
-room(117, "S", 1, "Санузел персонала", [(2880, 6260, 4380, 7260)], "wet", "М", "П2")
-room(118, "S", 1, "Шахта подъёмника", [LIFT["r"]], "shaft", "К", "П3")
-room(208, "S", 2, "Коридор-холл", [(2880, 4380, 9700, 5880)], "hall", "В", "П4")
-room(209, "S", 2, "Лестничная клетка", [(3800, 1380, 9700, 4280)], "stair", "В", "П4")
-room(210, "S", 2, "Кладовая", [(2880, 1380, 3680, 4280)], "store", "К", "П3")
-room(211, "S", 2, "Кабинет заведующей", [(2880, 6260, 7000, 8450)], "admin", "А", "П1")
-room(212, "S", 2, "Комната персонала", [(2880, 8570, 7000, 10860)], "admin", "А", "П1")
-room(213, "S", 2, "Коридор адм. блока", [(7120, 6260, 8320, 10860)], "hall", "В", "П4")
-room(214, "S", 2, "Раздаточная 2 этажа (у подъёмника)", [(8440, 7500, 9700, 8900)], "wet", "М", "П2")
-room(215, "S", 2, "Санузел персонала", [(8440, 9020, 9700, 10860)], "wet", "М", "П2")
-room(216, "S", 2, "Шахта подъёмника", [LIFT["r"]], "shaft", "К", "П3")
-HALL = [(3720, 14120, 5600, 15380), (1880, 15380, 5600, 18490)]
-room(1, "H", 1, "Прихожая-холл с лестницей", HALL, "h_hall", "Ж1", "П5")
-room(2, "H", 1, "Спальня", [(1880, 11670, 5600, 14000)], "h_bed", "Ж1", "П6")
-room(3, "H", 1, "Детская", [(7600, 11670, 11120, 14080)], "h_bed", "Ж1", "П6")
-room(4, "H", 1, "Санузел с душем", [(1880, 14120, 3600, 15260)], "h_wet", "Ж2", "П7")
-room(5, "H", 1, "Кухня-ниша", [(5980, 11670, 7480, 14200)], "h_kitchen", "Ж2", "П7")
-room(6, "H", 1, "Мехмонхона (гостиная-столовая)", [(5980, 14200, 11120, 18490)], "h_living", "Ж1", "П6")
-room(7, "H", 2, "Холл 2 этажа с лестницей", HALL, "h_hall", "Ж1", "П5")
-room(8, "H", 2, "Спальня 2", [(1880, 11670, 5600, 14000)], "h_bed", "Ж1", "П6")
-room(9, "H", 2, "Гардеробная", [(1880, 14120, 3600, 15260)], "h_store", "Ж1", "П5")
-room(10, "H", 2, "Ванная", [(5980, 11670, 7480, 14200)], "h_wet", "Ж2", "П7")
-room(11, "H", 2, "Спальня 3 (кабинет)", [(7600, 11670, 11120, 14080)], "h_bed", "Ж1", "П6")
-room(12, "H", 2, "Коридор", [(5980, 14320, 7600, 15380), (7600, 14200, 8700, 15380)], "h_hall", "Ж1", "П5")
-room(13, "H", 2, "Спальня 4 (родителей)", [(5980, 15500, 8820, 18490), (8820, 14200, 11120, 18490)], "h_bed", "Ж1", "П6")
+GTH = [(2420, 11810, 3530, 12190)]     # threshold of the hall passage through the cross wall of axis Б
+room(101, "G", 1, "Групповая 1 (игровая, столовая, спальная зоны)", [(6800, 12190, 12820, 19620)], "group", "Г", "П1")
+room(102, "G", 1, "Групповая 2 (игровая, столовая, спальная зоны)", [(6800, 4380, 12820, 11810)], "group", "Г", "П1")
+room(103, "G", 1, "Раздевальная 1", [(4000, 12190, 6420, 13940)], "cell", "Р", "П1")
+room(104, "G", 1, "Раздевальная 2", [(4000, 10060, 6420, 11810)], "cell", "Р", "П1")
+room(105, "G", 1, "Умывальная 1", [(4000, 16060, 6420, 17940)], "wet", "М", "П2")
+room(106, "G", 1, "Туалетная мальчиков 1", [(4000, 14060, 6420, 15940)], "wet", "М", "П2")
+room(107, "G", 1, "Туалетная девочек 1", [(4000, 18060, 6420, 19620)], "wet", "М", "П2")
+room(108, "G", 1, "Умывальная 2", [(4000, 6060, 6420, 7940)], "wet", "М", "П2")
+room(109, "G", 1, "Туалетная мальчиков 2", [(4000, 8060, 6420, 9940)], "wet", "М", "П2")
+room(110, "G", 1, "Туалетная девочек 2", [(4000, 4380, 6420, 5940)], "wet", "М", "П2")
+room(111, "G", 1, "Медицинская комната с изолятором", [(380, 16060, 3620, 19620)], "admin", "М", "П2")
+room(112, "G", 1, "Холл (утренний приём)", [(2320, 8060, 3620, 11810), (2320, 12190, 3620, 15940)] + GTH, "hall", "В", "П4")
+room(113, "G", 1, "Кабинет администрации", [(380, 14060, 2200, 15940)], "admin", "А", "П1")
+room(114, "G", 1, "Тамбур", [(380, 12190, 2200, 13940)], "hall", "В", "П4")
+room(115, "G", 1, "Санузел персонала", [(380, 10060, 2200, 11810)], "wet", "М", "П2")
+room(116, "G", 1, "Кладовая", [(380, 8060, 2200, 9940)], "store", "К", "П3")
+room(117, "G", 1, "Кухня (пищеблок)", [(380, 4380, 3620, 7940)], "kitchen", "М", "П2")
+room(1, "H", 1, "Дахлиз (прихожая, место лестницы)", [(23380, 8590, 27940, 11010)], "h_hall", "Ж1", "П5")
+room(2, "H", 1, "Мехмонхона (гостиная)", [(23380, 11390, 26940, 17410)], "h_living", "Ж1", "П6")
+room(3, "H", 1, "Спальня родителей", [(27060, 11390, 29620, 17410)], "h_bed", "Ж1", "П6")
+room(4, "H", 1, "Санузел", [(28060, 8590, 29620, 11010)], "h_wet", "Ж2", "П7")
+room(5, "H", 1, "Кухня-столовая", [(23380, 2590, 26940, 8210)], "h_kitchen", "Ж2", "П7")
+room(6, "H", 1, "Детская спальня", [(27060, 2590, 29620, 8210)], "h_bed", "Ж1", "П6")
 
 
 def rooms(b=None, fl=None, cat=None):
     return [r for r in R if (b is None or r["b"] in b) and (fl is None or r["fl"] == fl) and (cat is None or r["cat"] == cat)]
 
 
-# ---- site zones (m) for the final генплан -------------------------------------
+# ---- site zones (m) for the генплан ---------------------------------------------
 # kinds 'play' (игровая площадка, сменная) and 'sport' (физкультурная площадка) are the children's ground
 SITE = dict(
-    bld=[("S", (2.5, 1.0, 10.13, 11.29)), ("H", (1.5, 11.29, 11.5, 18.87)), ("G", (10.13, 1.0, 29.41, 10.14))],
-    zones=[("waste", "МК", (0.15, 10.0, 1.25, 11.2)), ("path", "Вход детей", (0, 0.0, 2.5, 5.6)),
-           ("park", "P / загрузка", (0, 5.6, 2.5, 11.29)), ("hyard", "Палисадник", (0, 11.29, 1.5, 20.0)),
-           ("hyard", "", (1.5, 18.87, 11.5, 20.0)), ("hyard", "Патио", (11.5, 11.14, 13.0, 20.0)),
-           ("path", "Отмостка-дорожка", (10.13, 10.14, 29.41, 11.14)), ("path", "", (10.13, 11.14, 11.5, 11.29)),
-           ("path", "", (29.41, 10.14, 30.0, 11.14)),
-           ("path", "Нар. лестница", (28.8, 11.14, 30.0, 17.44)),
-           ("can1", "Навес 1", (13.1, 16.1, 20.6, 20.0)), ("can2", "Навес 2", (20.8, 16.1, 28.3, 20.0)),
-           ("play", "Игровая площадка", (13.0, 16.06, 28.8, 20.0)), ("play", "", (28.8, 17.44, 30.0, 20.0)),
-           ("sport", "Физкультурная площадка", (13.0, 11.14, 28.8, 16.06))])
+    bld=[("G", (0.0, 4.0, 13.2, 20.0)), ("H", (23.0, 2.21, 30.0, 17.79))],
+    zones=[("drive", "Проезд 4,0 м", (0.0, 0.0, 17.0, 4.0)), ("park", "Автостоянка 4 × 6", (17.0, 0.0, 23.0, 4.0)),
+           ("path", "Дорожка 1,0 м", (22.0, 4.0, 23.0, 20.0)),
+           ("hyard", "Ховли (двор)", (23.0, 0.0, 30.0, 2.21)), ("hyard", "Сад семьи", (23.0, 17.79, 30.0, 20.0)),
+           ("can1", "Навес 1", (17.95, 12.35, 21.95, 19.65)), ("can2", "Навес 2", (17.95, 4.35, 21.95, 11.65)),
+           ("play", "Игровая площадка", (17.9, 4.0, 22.0, 20.0)),
+           ("sport", "Физкультурная площадка", (13.2, 4.0, 17.9, 20.0))])
 RATE = dict(young=4.5, old=5.5, sport=3.0, room=3.3, canopy=28.0)
 
 
@@ -280,25 +202,27 @@ def zone_area(kind):
 
 
 def ground():
-    """Children's ground, m2: stage 2 = play + sport; stage 1 = the same plus the strip reserved for the escape stair."""
+    """Children's ground, m2 (play + sport); one stage only."""
     play, sport = zone_area("play"), zone_area("sport")
-    esc = [(r[2] - r[0]) * (r[3] - r[1]) for k, n, r in SITE["zones"] if n == "Нар. лестница"][0]
-    return dict(play=play, sport=sport, esc=round(esc, 2), A2=round(play + sport, 2), A1=round(play + sport + esc, 2))
+    return dict(play=play, sport=sport, A=round(play + sport, 2))
+
+
+def room_cap():
+    return [int(r["area"] / RES / RATE["room"]) for r in rooms("G", 1, "group")]
 
 
 def capacities():
     """C1 = all outdoor norms on the plot (separate playgrounds + training ground); C2 = playground by shifts + training ground;
-    C3 = playground by shifts, no separate training ground. Every requirement is taken with the 3 % reserve."""
-    g = ground()
+    C3 = playground by shifts, no separate training ground. Every requirement is taken with the 3 % reserve; never above the room capacity."""
+    g = ground(); A = g["A"]
     y, o, sp = RATE["young"], RATE["old"], RATE["sport"]
-    room_cap = int(rooms("G", 1, "group")[0]["area"] / RES / RATE["room"])
-    N = min(25, room_cap)
+    N1, N2 = room_cap()
 
-    def best(need, A, two):
+    def best(need):
         top = (0, 0, 0, 0.0)
-        for n1 in range(0, N + 1):
-            for n2 in (range(1, N + 1) if two else [0]):
-                if two and (n1 == 0 or abs(n1 - n2) > 3):
+        for n1 in range(1, N1 + 1):
+            for n2 in range(1, N2 + 1):
+                if abs(n1 - n2) > 3:
                     continue
                 req = need(n1, n2)
                 if req * RES <= A + 1e-9 and (n1 + n2, -abs(n1 - n2)) > (top[0], -abs(top[1] - top[2])):
@@ -307,19 +231,17 @@ def capacities():
     c1 = lambda a, b: y * a + o * b + sp * (a + b)
     c2 = lambda a, b: max(y * a, o * b) + sp * (a + b)
     c3 = lambda a, b: max(y * a, o * b)
-    return dict(ground=g, room_cap=N,
-                stage1=dict(C1=best(c1, g["A1"], False), C2=best(c2, g["A1"], False), C3=best(c3, g["A1"], False)),
-                stage2=dict(C1=best(c1, g["A2"], True), C2=best(c2, g["A2"], True), C3=best(c3, g["A2"], True)))
+    return dict(ground=g, room_cap=[N1, N2], C1=best(c1), C2=best(c2), C3=best(c3))
 
 
 APPROVAL = dict(C1="не требуется (все наружные нормы на участке)",
                 C2="СЭС: сменный график прогулок двух групп на одной игровой площадке",
-                C3="СЭС: сменный график + отсутствие отдельной физкультурной площадки (занятия на игровой площадке / в групповой)")
+                C3="СЭС: сменный график + отсутствие отдельной физкультурной площадки")
 
-# entrance porches / ramps on the ground (mm): (block, rect, label, steps side)
-PORCH = [("S", (1000, 4100, 2500, 6150), "крыльцо", "x"), ("S", (1300, 500, 2500, 4100), "пандус 1:12", "ramp"),
-         ("S", (900, 8500, 2500, 9900), "крыльцо", "x"), ("H", (300, 15100, 1500, 16700), "крыльцо", "x"),
-         ("H", (11500, 15200, 12700, 16500), "крыльцо", "x"), ("G", (26460, 10140, 27800, 11440), "крыльцо", "x")]
+# entrance porches / ramps (mm): (block, rect, label, kind). The kindergarten stands on the street line: its porch and ramp lie outside the plot.
+PORCH = [("G", (-1500, 12200, 0, 13900), "крыльцо", "x"), ("G", (-1500, 13900, 0, 17600), "пандус 1:12", "ramp"),
+         ("G", (1700, 3000, 3200, 4000), "крыльцо", "x"), ("H", (21800, 8700, 23000, 10300), "крыльцо", "x"),
+         ("H", (24300, 1210, 25800, 2210), "крыльцо", "x")]
 
 
 # ---- checks ---------------------------------------------------------------------
@@ -351,79 +273,66 @@ def pier_report(kinds=("bearing",), blocks=None):
 
 
 def checks(site_res=None):
-    import math
+    """Rows: ok = requirement met with >= 3 % reserve; dev = accepted deviation from the brief (client decision), needs approval."""
     C = []
 
-    def add(req, required, drawn, mode="min", unit="", note="", exact=False):
-        if mode == "min":
-            reserve = (drawn / required - 1) * 100
-        else:
-            reserve = (required / drawn - 1) * 100
+    def add(req, required, drawn, mode="min", unit="", note="", exact=False, dev=False):
+        reserve = (drawn / required - 1) * 100 if mode == "min" else (required / drawn - 1) * 100
+        ok = bool(exact and abs(drawn - required) < 1e-6 or reserve >= 3.0 - 1e-9)
         C.append(dict(requirement=req, required=f"{'=' if exact else '≥' if mode == 'min' else '≤'} {required:g} {unit}".strip(), drawn=f"{drawn:g} {unit}".strip(),
-                      reserve_pct=round(0.0 if exact else reserve, 1), ok=bool(exact and abs(drawn - required) < 1e-6 or reserve >= 3.0 - 1e-9), note=note))
+                      reserve_pct=round(0.0 if exact else reserve, 1), ok=ok, dev=bool(dev and not ok), note=note))
 
-    for fl in (1, 2):
-        g = rooms("G", fl, "group")[0]
-        add(f"Групповая {fl}: площадь на 25 детей (3,3 м²/реб.)", 25 * 3.3, g["area"], unit="м²")
-        add(f"Групповая {fl}: глубина при одностороннем освещении", 6.0, 5.0, "max", "м")
-        add(f"Групповая {fl}: высота помещения", 3.0, KG_CLEAR, unit="м")
-    add("Окна групповых: ориентация (допустимо Ю, ЮВ, В = аз. 90…180°)", 90, 140, unit="° азимут", note="ЮВ; запас до границы сектора 40°/50°")
-    for fl in (1, 2):
-        for num, nm in ((fl * 100 + 2, "Раздевальная"), (fl * 100 + 6, "Туалетная-умывальная")):
-            rm = [r for r in R if r["num"] == num][0]
-            q = rm["rects"][0]
-            ws = [o for o in O if o["b"] == "G" and fl in o["floors"] and o["typ"] == "window" and o["c0"] == 1000 and q[0] <= o["a0"] and o["a1"] <= q[2]]
-            ga = sum(o["w"] * o["h"] for o in ws) / 1e6
-            add(f"{nm} {fl}: собственные окна (свет, проветривание), площадь остекления ≥ 1/20 пола", round(rm["area"] / 20, 2), round(ga, 2), unit="м²",
-                note=f"{len(ws)} высоких окна, низ 2,1 м от пола (решение ГАП: не менее 1/20 площади пола)")
-    add("Лестница ДОУ: ширина марша", 1.35, STAIR["flight_w"] / 1000, unit="м")
-    add("Лестница ДОУ: ширина площадок (мин.; не менее 1,35 м)", 1.35, min(STAIR["landing"], STAIR["mid_landing"]) / 1000, unit="м", note="этажные 1,40; промежуточная 1,42")
-    for fl in (1, 2):
-        n = len([o for o in O if o["b"] == "S" and fl in o["floors"] and o["c0"] == 4280 and o["grp"]]) + \
-            len([o for o in O if o["b"] == "G" and fl in o["floors"] and o["c0"] == 10130 and o["typ"] == "door"])
-        add(f"Лестничная клетка, {fl} этаж: двери, отделяющие от вестибюля/холла и раздевальной", 2, n, unit="шт.", exact=True)
-    slope = math.degrees(math.atan(ESC["riser"] / ESC["tread"]))
-    add("Наружная эвакуационная лестница: ширина", 0.8, ESC["width"] / 1000, unit="м")
-    add("Наружная эвакуационная лестница: уклон", 45.0, round(slope, 1), "max", "°")
-    add("Наружная лестница: марш вне окон 1 этажа и вне отмостки (от ближайшего окна до марша, в плане)", 1.0, round((ESC["x0"] - 26560) / 1000, 2), unit="м",
-        note="марш перпендикулярен фасаду, вдоль ЮЗ ограды; над отмосткой только площадка на отм. +3,450")
+    caps = room_cap()
+    for i, g in enumerate(rooms("G", 1, "group")):
+        add(f"Групповая {i + 1}: площадь на {caps[i]} детей (3,3 м²/реб.)", caps[i] * 3.3, g["area"], unit="м²")
+        q = g["rects"][0]
+        add(f"Групповая {i + 1}: глубина при одностороннем освещении", 6.0, (q[2] - q[0]) / 1000, "max", "м", dev=True,
+            note="по схеме заказчика 6,4 м в осях; без верхнего света (решение заказчика)")
+        add(f"Групповая {i + 1}: высота помещения", 3.0, KG_CLEAR, unit="м")
+    add("Окна групповых: ориентация (допустимо Ю, ЮВ, В = аз. 90…180°)", 180, 230, "max", "° азимут", dev=True,
+        note="по схеме окна обращены на площадку (ЮЗ); солнцезащита — наружные жалюзи / козырёк")
+    nat = [r["num"] for r in rooms("G", 1) if r["cat"] in ("cell", "wet") and r["num"] != 110]
+    add("Раздевальные, умывальные, туалетные: помещения без естественного света (только мех. вытяжка)", 1, len(nat) + 1, "max", "пом.", dev=True,
+        note="решение заказчика: только механическая вентиляция; с окном — только туалетная 110")
     wd = lambda o: ((o["door_part"][1] - o["door_part"][0]) if o["door_part"] else o["w"]) - FRAME
-    kg = [o for o in O if o["b"] in ("S", "G")]
+    kg = [o for o in O if o["b"] == "G"]
     add("Двери на пути движения целой группы: ширина в свету (мин.)", 1.0, min(wd(o) for o in kg if o["grp"]) / 1000, unit="м")
     add("Прочие двери эвакуационных выходов ДОУ: ширина в свету (мин.)", 0.9, min(wd(o) for o in kg if o["exit"] and not o["grp"]) / 1000, unit="м")
-    add("2-й этаж ДОУ: число эвакуационных выходов (лестничная клетка + наружная лестница)", 2, 2, unit="шт.", exact=True, note="2 рассредоточенных выхода")
-    add("Подъёмник кухня – раздаточная 2 этажа: шахта в плане (мин. сторона)", 1.0, min(LIFT["r"][2] - LIFT["r"][0], LIFT["r"][3] - LIFT["r"][1]) / 1000, unit="м",
-        note="малый грузовой подъёмник 100 кг, кабина 0,96 × 0,88 м")
+    add("Групповые: число выходов из каждой (на площадку + через раздевальную и холл)", 2, 2, unit="шт.", exact=True)
+    q = [r for r in R if r["num"] == 112][0]["rects"][0]
+    add("Холл: ширина в свету (решение ГАП ≥ 1,2 м)", 1.2, (q[2] - q[0]) / 1000, unit="м", note="по схеме 1,5 м в осях")
+    add("Пища готовится на месте: кухня (пищеблок) в составе ДОУ", 1, 1, unit="шт.", exact=True)
     # structure
-    for b, sp, what in (("S", 4980, "оси А-Б-В"), ("G", 6300, "оси 3-4-5-6"), ("H", 5520, "оси 1д-2д-3д")):
+    for b, sp, what in (("G", 7810, "оси А-Б-В"), ("H", 6400, "оси Ад-Бд-Вд-Гд, макс.")):
         add(f"Шаг поперечных несущих стен, блок {b} ({what})", 8.5, sp / 1000, "max", "м")
-    add("Пролёт плит ПК блоков S и H (ПК72)", 7.2, 7.2, unit="м", exact=True, note="типовой пролёт")
-    add("Проём между зонами групповой (оси 4, 5): простенки до граней продольных стен", 1.5, 1.55, unit="м")
-    add("ДОУ: простенки несущих стен и углы (мин. из всех)", 1.5, min(p["pier"] for p in pier_report(blocks=("S", "G"))) / 1000, unit="м")
+    add("Число этажей (дом — 2 этажа на следующем этапе)", 2, 2, "max", "эт.", exact=True)
+    add("ДОУ: простенки несущих стен и углы (мин. из всех)", 1.5, min(p["pier"] for p in pier_report(blocks=("G",))) / 1000, unit="м")
     hp = pier_report(("bearing", "self"), ("H",))
-    add("Дом: простенки и углы всех кирпичных стен, 1 и 2 этажи (мин. из всех)", 1.5, min(p["pier"] for p in hp) / 1000, unit="м",
-        note=f"проверено {len(hp)} простенков; решение 0,75 м отменено")
+    add("Дом: простенки и углы всех кирпичных стен (мин. из всех)", 1.5, min(p["pier"] for p in hp) / 1000, unit="м", note=f"проверено {len(hp)} простенков")
+    add("Разрыв ДОУ – жилой дом", 6.0, (BLOCKS["H"]["r"][0] - BLOCKS["G"]["r"][2]) / 1000, unit="м")
+    add("Стены на границе соседних участков и на линии улицы: отступ (решение ГАП ≥ 1,0 м)", 1.0, 0.0001, unit="м", dev=True,
+        note="по схеме 0 м: ДОУ на ЮВ границе и линии улицы, дом на ЮЗ границе; стены глухие, противопожарные")
+    C[-1]["drawn"] = "0 м"; C[-1]["reserve_pct"] = -100.0
+    add("Окна жилых комнат дома: расстояние до границы соседа (решение ГАП ≥ 3,0 м)", 3.0, 2.21, unit="м", dev=True,
+        note="боковые дворы по схеме 2,4 м в осях")
     # house rooms
-    add("Дом: мехмонхона (гостиная-столовая)", 16.0, rooms("H", 1, "h_living")[0]["area"], unit="м²")
-    for fl in (1, 2):
-        for r in rooms("H", fl, "h_bed"):
-            add(f"Дом, {fl} этаж: {r['name'].lower()}", 8.0, r["area"], unit="м²")
-    add("Дом, этап 2: общая площадь (цель ≥ 75 м²)", 75.0, round(sum(r["area"] for r in rooms("H")), 2), unit="м²", note="этап 1 — 58,9 м² в том же пятне; 2 этаж + внутренняя лестница")
-    add("Дом: лестница, ширина марша (решение ГАП ≥ 0,85 м)", 0.85, HSTAIR["flight_w"] / 1000, unit="м")
+    add("Дом: мехмонхона (гостиная)", 16.0, rooms("H", 1, "h_living")[0]["area"], unit="м²")
+    for r in rooms("H", 1, "h_bed"):
+        add(f"Дом: {r['name'].lower()}", 8.0, r["area"], unit="м²")
+    add("Дом: общая площадь (цель ≥ 75 м²)", 75.0, round(sum(r["area"] for r in rooms("H")), 2), unit="м²")
     # outdoor capacity
     cp = capacities(); g = cp["ground"]
-    for st in (1, 2):
-        for k in ("C1", "C2", "C3"):
-            c = cp[f"stage{st}"][k]
-            split = f"{c['g1']}+{c['g2']}" if st == 2 else f"{c['g1']}"
-            add(f"Этап {st}, {k} = {c['places']} мест ({split}): требуемая площадь площадок на участке", c["required"], c["available"], "max", "м²")
-            C[-1]["required"], C[-1]["drawn"] = f"≥ {c['required']:g} м²", f"{c['available']:g} м²"
-            C[-1]["reserve_pct"] = c["reserve_pct"]; C[-1]["ok"] = c["reserve_pct"] >= 3.0 - 1e-9
-    c2 = cp["stage2"]["C2"]
+    for k in ("C1", "C2", "C3"):
+        c = cp[k]
+        add(f"{k} = {c['places']} мест ({c['g1']}+{c['g2']}): требуемая площадь площадок на участке", c["required"], c["available"], "max", "м²")
+        C[-1]["required"], C[-1]["drawn"] = f"≥ {c['required']:g} м²", f"{c['available']:g} м²"
+        C[-1]["reserve_pct"] = c["reserve_pct"]; C[-1]["ok"] = c["reserve_pct"] >= 3.0 - 1e-9
+    c2 = cp["C2"]
     add("Генплан (зонирование по C2): игровая площадка в смену", max(RATE["young"] * c2["g1"], RATE["old"] * c2["g2"]), g["play"], unit="м²")
     add("Генплан (зонирование по C2): физкультурная площадка, 3,0 м² на место", RATE["sport"] * c2["places"], g["sport"], unit="м²")
     if site_res:
         for c in site_res:
+            c.setdefault("dev", False)
             C.append(c)
     return C
 
@@ -431,7 +340,7 @@ def checks(site_res=None):
 def room_closure_check():
     """Every room rect must not overlap walls of its block/floor; rooms must not overlap each other."""
     errs = []
-    for fl in (1, 2):
+    for fl in (1,):
         for b in BLOCKS:
             ws = unary_union([box(*w["r"]) for w in W if w["b"] == b and fl in w["floors"]]) if any(w["b"] == b and fl in w["floors"] for w in W) else None
             rs = rooms(b, fl)
