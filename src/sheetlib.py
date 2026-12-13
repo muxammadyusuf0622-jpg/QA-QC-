@@ -204,7 +204,7 @@ def axis_bubble(sp, p, label, r, h=None):
     text(sp, label, p, h=h or r * 1.0, layer="AR_AXES")
 
 
-def make_layout(doc, name, title_lines, sheet_no, n_sheets, scale_txt, project="Жилой дом и ДОУ (ДХШ) на 2 группы, Китабский р-н", stage="РП", mark="АР", code="KDX-2026"):
+def make_layout(doc, name, title_lines, sheet_no, n_sheets, scale_txt, project="Жилой дом и ДОУ (ДХШ) на 2 группы, Китабский р-н. Ревизия 3", stage="РП", mark="АР", code="KDX-2026"):
     """A3 landscape paperspace layout with GOST-like frame and title block (форма 1, 185x55)."""
     if name in doc.layouts:
         lay = doc.layouts.get(name)

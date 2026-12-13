@@ -102,7 +102,7 @@ def draw_house_stair(sp, fl, off, sc, stage):
     q = M.HSTAIR["zone"]
     rect(sp, q[0] + ox, q[1] + oy, q[2] + ox, q[3] + oy, "AR_STAIRS", lt="DASH", ltscale=sc / 12)
     line(sp, (q[0] + ox, q[1] + oy), (q[2] + ox, q[3] + oy), "AR_STAIRS", lt="DASH", ltscale=sc / 12)
-    text(sp, "место лестницы на 2 этаж (следующий этап)", ((q[0] + q[2]) / 2 + ox, (q[1] + q[3]) / 2 + 250 + oy), h=1.3 * sc, layer="AR_STAIRS")
+    text(sp, "место лестницы (след. этап)", ((q[0] + q[2]) / 2 + ox + 3 * sc, (q[1] + q[3]) / 2 - 2.2 * sc + oy), h=1.2 * sc, layer="AR_STAIRS")
 
 
 SYMB = {"wc": "У", "basin": "Р", "locker": "", "chair": "", "bed3": "К3"}
@@ -306,16 +306,16 @@ def draw_plan(sp, blocks, fl, off=(0, 0), sc=100, stage=2, furniture=False, mark
 
 KG_SIDES = {"G": dict(x="bottom", y="left", dx=["bottom", "top"], dy=["left", "right"], ex={"left": 1700, "bottom": 1200})}
 H_SIDES = {"H": dict(x="bottom", y="left", dx=["bottom", "top"], dy=["left", "right"], ex={"left": 1400, "bottom": 1200})}
-KG_INNER = [("v", 1300, [4380, 7940, 8060, 9940, 10060, 11810, 12190, 13940, 14060, 15940, 16060, 19620]),
+KG_INNER = [("v", 1850, [4380, 7940, 8060, 9940, 10060, 11810, 12190, 13940, 14060, 15940, 16060, 19620]),
             ("v", 5900, [4380, 5940, 6060, 7940, 8060, 9940, 10060, 11810, 12190, 13940, 14060, 15940, 16060, 17940, 18060, 19620]),
             ("v", 9000, [4380, 11810, 12190, 19620]),
-            ("h", 19000, [380, 3620, 4000, 6420, 6800, 12820]), ("h", 9000, [380, 2200, 2320, 3620])]
-KG_POS1 = {101: (10300, 16200), 102: (10300, 7800), 112: (2970, 9600), 103: (4900, 13100), 104: (4900, 10900), 105: (4900, 17000), 106: (4900, 15000),
-           107: (4900, 18800), 108: (4900, 7000), 109: (4900, 9000), 110: (4900, 5200), 113: (1000, 15000), 114: (1000, 13100), 115: (1000, 10900),
-           116: (1000, 9000), 111: (2300, 18300), 117: (2300, 6300)}
+            ("h", 19300, [380, 3620, 4000, 6420, 6800, 12820]), ("h", 8350, [380, 2200, 2320, 3620])]
+KG_POS1 = {101: (9800, 13300), 102: (9800, 10700), 112: (2970, 9600), 103: (4900, 13100), 104: (4900, 10900), 105: (4900, 17000), 106: (4900, 15000),
+           107: (4600, 18650), 108: (4900, 7000), 109: (4900, 9000), 110: (4600, 5050), 113: (1350, 14850), 114: (1100, 13250), 115: (1000, 10900),
+           116: (1400, 8950), 111: (2300, 18300), 117: (2300, 6300)}
 H_INNER = [("v", 26400, [2590, 8210, 8590, 11010, 11390, 17410]), ("v", 29100, [2590, 8210, 8590, 11010, 11390, 17410]),
            ("h", 16700, [23380, 26940, 27060, 29620]), ("h", 3300, [23380, 26940, 27060, 29620]), ("h", 10700, [23380, 27940, 28060, 29620])]
-H_POS = {1: (25300, 10100), 2: (25100, 14800), 3: (28340, 14400), 4: (28840, 9100), 5: (25100, 5800), 6: (28340, 5400)}
+H_POS = {1: (24000, 10250), 2: (25100, 14800), 3: (28340, 14400), 4: (28840, 9100), 5: (25100, 5800), 6: (28340, 5400)}
 
 
 # =============================================================================
@@ -424,7 +424,7 @@ def draw_facade(sp, view, blocks=None, off=(0, 0), sc=100, names=True):
             body = [(u0, GR), (u1, GR), (u1, ez), (um, rz), (u0, ez)]
             _poly(sp, body, off, "AR_WALLS_BEARING", lw=50, fill=255)
             oa, ob = OVH[b] if view == "NW" else OVH[b][::-1]
-            pr = [(u0 - oa, ez - oa * SLOPE + 150), (um, rz + 150), (u1 + ob, ez - ob * SLOPE + 150)]
+            pr = [(u0 - oa, ez - oa * SLOPE), (um, rz), (u1 + ob, ez - ob * SLOPE)]
             pline(sp, [(u + ox, z + oy) for u, z in pr], "AR_ROOF", lw=70)
             pline(sp, [(u + ox, z - 150 + oy) for u, z in pr], "AR_ROOF")
             line(sp, (u0 + ox, slab_top(b) + oy), (u1 + ox, slab_top(b) + oy), "AR_THIN")
@@ -435,7 +435,7 @@ def draw_facade(sp, view, blocks=None, off=(0, 0), sc=100, names=True):
             ov = OVH[b][0] if near_low else OVH[b][1]
             body = [(u0, GR), (u1, GR), (u1, ez), (u0, ez)]
             _poly(sp, body, off, "AR_WALLS_BEARING", lw=50, fill=255)
-            rp = [(u0 - ga, ez - ov * SLOPE), (u1 + gb, ez - ov * SLOPE), (u1 + gb, rz + 150), (u0 - ga, rz + 150)]
+            rp = [(u0 - ga, ez - ov * SLOPE), (u1 + gb, ez - ov * SLOPE), (u1 + gb, rz), (u0 - ga, rz)]
             _poly(sp, rp, off, "AR_ROOF", lw=35, fill=255, pattern="LINE", scale=sc * 0.9, angle=90)
             line(sp, (u0 - ga + ox, ez - ov * SLOPE - 120 + oy), (u1 + gb + ox, ez - ov * SLOPE - 120 + oy), "AR_ROOF", lw=50)   # gutter
         # plinth
@@ -475,15 +475,15 @@ def draw_facade(sp, view, blocks=None, off=(0, 0), sc=100, names=True):
                 ua, ub = sorted((V["u"](q[0], 0), V["u"](q[2], 0)))
             if near:
                 if kind == "ramp":
-                    _poly(sp, [(ua, GR), (ub, GR), (ub if view == "NE" and False else ua, -20)], off, "AR_STAIRS", fill=255)
-                    pline(sp, [(ua + ox, 880 + oy), (ub + ox, GR + 900 + oy)], "AR_STAIRS")
+                    _poly(sp, [(ua, GR), (ub, GR), (ub, -20)], off, "AR_STAIRS", fill=255)
+                    pline(sp, [(ua + ox, GR + 900 + oy), (ub + ox, 880 + oy)], "AR_STAIRS")
                 else:
                     _poly(sp, [(ua, GR), (ub, GR), (ub, -20), (ua, -20)], off, "AR_STAIRS", fill=255)
                     line(sp, (ua + ox, -160 + oy), (ub + ox, -160 + oy), "AR_STAIRS")
         if names:
             t = M.BLOCKS[b]["name"] + ("" if nop else " — глухая стена (без проёмов)")
             text(sp, t, ((u0 + u1) / 2 + ox, GR - (4 + 3.2 * blocks.index(b)) * sc + oy), h=1.9 * sc)
-    zs = [0.0] + [v for b in blocks for v in (eave_z(b), roof_hi(b) + 150)]
+    zs = [0.0] + [v for b in blocks for v in (eave_z(b), roof_hi(b))]
     marks = thin_marks(zs, 3.0 * sc)
     line(sp, (umin - 2400 + ox, GR + oy), (umin - 600 + ox, GR + oy), "AR_THIN")
     level_mark(sp, (umin - 1200 + ox, GR + oy), GR / 1000, s=sc, h=2.0, left=True)
@@ -645,10 +645,11 @@ def draw_roof(sp, off=(0, 0), sc=200, blocks=None):
         rect(sp, ex0 + ox, ey0 + oy, ex1 + ox, ey1 + oy, "AR_ROOF", lw=35)
         rect(sp, x0 + ox, y0 + oy, x1 + ox, y1 + oy, "AR_WALLS_BEARING", lt="DASH", ltscale=sc / 8)
         line(sp, (xm + ox, ey0 + oy), (xm + ox, ey1 + oy), "AR_ROOF", lw=70)                    # ridge
-        for xe in (ex0, ex1):                                                                 # gutters and downpipes
-            pline(sp, [(xe + ox, ey0 + oy), (xe + ox, ey1 + oy)], "AR_ROOF", lw=70, color=5)
+        for xe, ov, sg in ((ex0, oa, 1), (ex1, ob, -1)):                                      # gutters and downpipes (inside the wall line where there is no overhang)
+            xg = xe + (0 if ov else sg * 190)
+            pline(sp, [(xg + ox, ey0 + oy), (xg + ox, ey1 + oy)], "AR_ROOF", lw=100, color=5)
             for yy in (y0 + 500, y1 - 500):
-                sp.add_circle((xe + ox, yy + oy), 1.2 * sc, dxfattribs={"layer": "AR_ROOF", "color": 5})
+                sp.add_circle((xg + ox, yy + oy), 1.2 * sc, dxfattribs={"layer": "AR_ROOF", "color": 5})
         if b == "G":                                                                          # fire-wall parapet on the SE boundary
             hatch_poly(sp, [(x0 + ox, y1 - 380 + oy), (x1 + ox, y1 - 380 + oy), (x1 + ox, y1 + oy), (x0 + ox, y1 + oy)], solid=True, color=253, layer="AR_HATCH")
             rect(sp, x0 + ox, y1 - 380 + oy, x1 + ox, y1 + oy, "AR_WALLS_BEARING", lw=35)
