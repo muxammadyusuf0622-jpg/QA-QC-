@@ -20,7 +20,9 @@ H_SLAB_TOP = H_CLEAR + SLAB        # 3.02
 H_STOREY = 3.10            # house floor to floor (clear 2.80 + slab 0.22 + floor 0.08)
 PITCH = 15.0               # gable roofs, degrees
 # place reserved for the house stair (2nd storey = later stage, not designed now): one straight flight along the wall of axis Бд
-HSTAIR = dict(zone=(24600, 8590, 27900, 9490), risers=16, riser=H_STOREY / 16 * 1000, tread=220, flight_w=900)
+# place reserved in the yard (ховли) for the future external stair to the 2nd storey (not built now, not designed):
+# flight along the NW boundary fence, rising from the rear toward the street side; landing over the kitchen side door
+HSTAIR = dict(flight=(25600, 0, 29700, 1000), landing=(24400, 0, 25600, 2210), risers=18, riser=(H_STOREY - GROUND) / 18 * 1000, tread=240, flight_w=1000)
 
 BLOCKS = {
     "G": dict(name="ДОУ", r=(0, 4000, 13200, 20000), floors=(1,)),
@@ -172,7 +174,7 @@ room(114, "G", 1, "Тамбур", [(380, 12190, 2200, 13940)], "hall", "В", "П
 room(115, "G", 1, "Санузел персонала", [(380, 10060, 2200, 11810)], "wet", "М", "П2")
 room(116, "G", 1, "Кладовая", [(380, 8060, 2200, 9940)], "store", "К", "П3")
 room(117, "G", 1, "Кухня (пищеблок)", [(380, 4380, 3620, 7940)], "kitchen", "М", "П2")
-room(1, "H", 1, "Дахлиз (прихожая, место лестницы)", [(23380, 8590, 27940, 11010)], "h_hall", "Ж1", "П5")
+room(1, "H", 1, "Дахлиз (прихожая)", [(23380, 8590, 27940, 11010)], "h_hall", "Ж1", "П5")
 room(2, "H", 1, "Мехмонхона (гостиная)", [(23380, 11390, 26940, 17410)], "h_living", "Ж1", "П6")
 room(3, "H", 1, "Спальня родителей", [(27060, 11390, 29620, 17410)], "h_bed", "Ж1", "П6")
 room(4, "H", 1, "Санузел", [(28060, 8590, 29620, 11010)], "h_wet", "Ж2", "П7")

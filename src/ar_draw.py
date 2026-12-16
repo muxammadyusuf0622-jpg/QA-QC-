@@ -97,14 +97,14 @@ def draw_opening(sp, o, off, sc, marks=True):
 
 
 def draw_house_stair(sp, fl, off, sc, stage):
-    """Place reserved for the stair to the future 2nd storey (not built now)."""
+    """Place reserved in the yard for the future external stair to the 2nd storey (not built now)."""
     ox, oy = off
-    q = M.HSTAIR["zone"]
-    rect(sp, q[0] + ox, q[1] + oy, q[2] + ox, q[3] + oy, "AR_STAIRS", lt="DASH", ltscale=sc / 12)
-    line(sp, (q[0] + ox, q[1] + oy), (q[2] + ox, q[3] + oy), "AR_STAIRS", lt="DASH", ltscale=sc / 12)
-    ym = (q[1] + q[3]) / 2 + oy
-    pline(sp, [(q[2] - 200 + ox, ym), (q[0] + 200 + ox, ym), (q[0] + 500 + ox, ym + 150), (q[0] + 200 + ox, ym), (q[0] + 500 + ox, ym - 150)], "AR_STAIRS")
-    text(sp, "место лестницы (след. этап)", ((q[0] + q[2]) / 2 + ox + 3 * sc, (q[1] + q[3]) / 2 - 2.2 * sc + oy), h=1.2 * sc, layer="AR_STAIRS")
+    f, l = M.HSTAIR["flight"], M.HSTAIR["landing"]
+    for q in (f, l):
+        rect(sp, q[0] + ox, q[1] + oy, q[2] + ox, q[3] + oy, "AR_STAIRS", lt="DASH", ltscale=sc / 12)
+    ym = (f[1] + f[3]) / 2 + oy
+    pline(sp, [(f[2] - 200 + ox, ym), (f[0] + 200 + ox, ym), (f[0] + 500 + ox, ym + 150), (f[0] + 200 + ox, ym), (f[0] + 500 + ox, ym - 150)], "AR_STAIRS")
+    text(sp, "место наружной лестницы на 2 этаж (след. этап)", ((f[0] + f[2]) / 2 + 350 + ox, f[3] + 5.5 * sc + oy), h=1.3 * sc, layer="AR_STAIRS")
 
 
 SYMB = {"wc": "У", "basin": "Р", "locker": "", "chair": "", "bed3": "К3"}
@@ -307,7 +307,7 @@ def draw_plan(sp, blocks, fl, off=(0, 0), sc=100, stage=2, furniture=False, mark
 
 
 KG_SIDES = {"G": dict(x="bottom", y="left", dx=["bottom", "top"], dy=["left", "right"], ex={"left": 1700, "bottom": 1200})}
-H_SIDES = {"H": dict(x="bottom", y="left", dx=["bottom", "top"], dy=["left", "right"], ex={"left": 1400, "bottom": 1200})}
+H_SIDES = {"H": dict(x="top", y="left", dx=["top"], dy=["left", "right"], ex={"left": 1400})}
 KG_INNER = [("v", 1850, [4380, 7940, 8060, 9940, 10060, 11810, 12190, 13940, 14060, 15940, 16060, 19620]),
             ("v", 5900, [4380, 5940, 6060, 7940, 8060, 9940, 10060, 11810, 12190, 13940, 14060, 15940, 16060, 17940, 18060, 19620]),
             ("v", 9000, [4380, 11810, 12190, 19620]),
@@ -316,8 +316,9 @@ KG_POS1 = {101: (9800, 13300), 102: (9800, 10700), 112: (2970, 9600), 103: (4900
            107: (4600, 18650), 108: (4900, 7000), 109: (4900, 9000), 110: (4600, 5050), 113: (1350, 14850), 114: (1100, 13250), 115: (1000, 10900),
            116: (1400, 8950), 111: (2300, 18300), 117: (2300, 6300)}
 H_INNER = [("v", 26400, [2590, 8210, 8590, 11010, 11390, 17410]), ("v", 29100, [2590, 8210, 8590, 11010, 11390, 17410]),
-           ("h", 16700, [23380, 26940, 27060, 29620]), ("h", 3000, [23380, 26940, 27060, 29620]), ("h", 10700, [23380, 27940, 28060, 29620])]
-H_POS = {1: (24900, 10050), 2: (24500, 16000), 3: (28000, 12900), 4: (28550, 9850), 5: (24000, 4100), 6: (28150, 5400)}
+           ("h", 16700, [23380, 26940, 27060, 29620]), ("h", 3000, [23380, 26940, 27060, 29620]), ("h", 10700, [23380, 27940, 28060, 29620]),
+           ("h", 3600, [23000, 24600, 25510, 27200, 28400, 30000])]
+H_POS = {1: (24900, 10050), 2: (24500, 16000), 3: (28000, 12900), 4: (28550, 9850), 5: (23950, 7300), 6: (28150, 5400)}
 
 
 # =============================================================================
@@ -370,14 +371,7 @@ def floor_z(b, fl):
 
 
 def slab_holes(b, axis, coord):
-    """Opening left in the house slab for the future stair."""
-    if b != "H":
-        return []
-    q = M.HSTAIR["zone"]
-    if axis == "x" and q[1] < coord < q[3]:
-        return [(q[0], q[2])]
-    if axis == "y" and q[0] < coord < q[2]:
-        return [(q[1], q[3])]
+    """No openings in the slabs: the future stair of the house is external."""
     return []
 
 

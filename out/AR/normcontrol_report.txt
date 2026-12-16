@@ -6,7 +6,7 @@ OK   sheet 4: overall, axis and external opening dimensions present (DIMENSION e
 OK   sheet 4: opening marks on plan
 OK   sheet 8: room numbers on plan
 OK   sheet 8: room areas on plan = model
-OK   sheet 8: overall, axis and external opening dimensions present (DIMENSION entities: 41)
+OK   sheet 8: overall, axis and external opening dimensions present (DIMENSION entities: 39)
 OK   sheet 8: opening marks on plan
 OK   sheet 14: all room names and areas = model
 OK   checks.json rooms = model
