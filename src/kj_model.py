@@ -348,10 +348,25 @@ def roof(b):
     z = lambda x: zr - abs(x - ridge) * tan
     xs = [x for _, x, _ in sup]
     spans = [(q - p) / 1000 for p, q in zip(xs[:-1], xs[1:])]
-    n_raft = int(math.floor((ylen - 2 * 200) / RAFTER[2])) + 1
+    n_raft = len(rafter_ys(b))
     ov = (500, 0) if False else None
     return dict(b=b, ridge=ridge, zr=zr, z=z, sup=sup, spans=spans, n_raft=n_raft, ylen=ylen, st=st, eave=eave, x0=x0, x1=x1, post_step=post_step,
                 rl=((ridge - x0) / cos, (x1 - ridge) / cos))
+
+
+def post_ys(b):
+    """Y coordinates of purlin posts"""
+    r = M.BLOCKS[b]["r"]
+    if b == "H":
+        return [y for _, y in M.AXES[b]["y"]]
+    n = int(math.ceil((r[3] - r[1] - 400) / 1800.0)) + 1
+    return [r[1] + 200 + i * (r[3] - r[1] - 400) / (n - 1) for i in range(n)]
+
+
+def rafter_ys(b):
+    r = M.BLOCKS[b]["r"]
+    n = int(math.ceil((r[3] - r[1] - 400) / float(RAFTER[2]))) + 1
+    return [r[1] + 200 + i * (r[3] - r[1] - 400) / (n - 1) for i in range(n)]
 
 
 def rafter_check(span):
@@ -409,15 +424,15 @@ def timber_spec():
         if b == "G":
             add("Прогон П1 (оси 2 и линия лежня)", PURLIN["П1"], yl, 2)
             add("Прогон коньковый П2", PURLIN["П2"], yl, 1)
-            npost = int(yl // 1.8) + 1
+            npost = len(post_ys(b))
             for nm, x in (("Стойка Ст1 (ось 2)", 3810), ("Стойка Ст2 (конёк)", 6610), ("Стойка Ст3 (лежень)", 9810)):
-                add(nm, POST, (ro["z"](x) - ro["st"]) / 1000 - 0.30, npost)
+                add(nm, POST, (ro["z"](x) - ro["st"]) / 1000 - 0.46, npost)
             add("Лежень Л (ось 2, ось 3, по плитам)", (150, 100), yl, 3)
             add("Затяжка-схватка Сх (через пару)", (40, 150), 3.2, ro["n_raft"] // 2)
         else:
             add("Прогон коньковый П3", PURLIN["П3"], yl, 1)
-            add("Стойка Ст4 (на поперечных стенах)", POST, (ro["zr"] - ro["st"]) / 1000 - 0.35, 4)
-            add("Подкос Пк (45°)", STRUT, 1.42, 6)
+            add("Стойка Ст4 (на поперечных стенах)", POST, (ro["zr"] - ro["st"]) / 1000 - 0.51, 4)
+            add("Подкос Пк (вылет 1,0 м)", STRUT, 1.25, 6)
             add("Лежень Л (под стойки)", (150, 100), 1.0, 4)
         area = sum(ro["rl"]) / 1000 * (yl + 0.0) * 1.03
         nb = int(max(ro["rl"]) / BATTEN[2]) + int(min(ro["rl"]) / BATTEN[2]) + 2

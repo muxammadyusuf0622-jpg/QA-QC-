@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461391.129976852
+2461391.135486111
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461391.129976852
+2461391.135486111
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{E0A4AC6A-ED74-4A10-BBB1-5D8CFCAB008F}
+{A37CE117-1735-4E02-B09C-B0677B6D2592}
   9
 $VERSIONGUID
   2
-{72E5A936-2A7C-4D93-9A34-8828723BF047}
+{BEF537CC-5FB9-4189-82F2-E2474E2C11FA}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -6229,7 +6229,7 @@ AcDbText
  40
 1.9
   1
-1:20
+1:25
   7
 GOST
  41
@@ -6767,7 +6767,7 @@ AcDbText
  40
 1.9
   1
-Пояс АП-1, сердечник СМ-1, перемычки ПМ, ПП. Ведомость перемычек
+Пояс АП-1, сердечник СМ-1, перемычки ПМ, ПП
   7
 GOST
  41
@@ -6805,7 +6805,7 @@ AcDbText
  40
 1.9
   1
-1:10
+1:15
   7
 GOST
  41
@@ -6911,7 +6911,7 @@ AcDbText
  40
 1.9
   1
-Схема стропильной системы. Спецификация пиломатериалов
+Схема стропильной системы
   7
 GOST
  41
@@ -7199,7 +7199,7 @@ AcDbText
  40
 1.9
   1
-Спецификация материалов (бетон, арматура, плиты)
+Спецификация материалов
   7
 GOST
  41
@@ -11875,7 +11875,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-16T03:07:10.445960+00:00
+1.4.5 @ 2026-12-16T03:15:06.066243+00:00
   0
 DICTIONARYVAR
   5
@@ -11887,7 +11887,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-16T03:07:10.453037+00:00
+1.4.5 @ 2026-12-16T03:15:06.071606+00:00
   0
 ENDSEC
   0

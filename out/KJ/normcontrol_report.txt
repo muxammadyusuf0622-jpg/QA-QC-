@@ -1,0 +1,107 @@
+OK   sheet files
+OK   sheet 1: R2018, mm, frame, title block, viewports, PDF (DIMENSION: 0)
+OK   sheet 1: no norm / clause numbers in texts
+OK   sheet 1: all entities on declared layers
+OK   sheet 2: R2018, mm, frame, title block, viewports, PDF (DIMENSION: 0)
+OK   sheet 2: no norm / clause numbers in texts
+OK   sheet 2: all entities on declared layers
+OK   sheet 3: R2018, mm, frame, title block, viewports, PDF (DIMENSION: 14)
+OK   sheet 3: no norm / clause numbers in texts
+OK   sheet 3: all entities on declared layers
+OK   sheet 4: R2018, mm, frame, title block, viewports, PDF (DIMENSION: 11)
+OK   sheet 4: no norm / clause numbers in texts
+OK   sheet 4: all entities on declared layers
+OK   sheet 5: R2018, mm, frame, title block, viewports, PDF (DIMENSION: 23)
+OK   sheet 5: no norm / clause numbers in texts
+OK   sheet 5: all entities on declared layers
+OK   sheet 6: R2018, mm, frame, title block, viewports, PDF (DIMENSION: 22)
+OK   sheet 6: no norm / clause numbers in texts
+OK   sheet 6: all entities on declared layers
+OK   sheet 7: R2018, mm, frame, title block, viewports, PDF (DIMENSION: 14)
+OK   sheet 7: no norm / clause numbers in texts
+OK   sheet 7: all entities on declared layers
+OK   sheet 8: R2018, mm, frame, title block, viewports, PDF (DIMENSION: 12)
+OK   sheet 8: no norm / clause numbers in texts
+OK   sheet 8: all entities on declared layers
+OK   sheet 9: R2018, mm, frame, title block, viewports, PDF (DIMENSION: 10)
+OK   sheet 9: no norm / clause numbers in texts
+OK   sheet 9: all entities on declared layers
+OK   sheet 10: R2018, mm, frame, title block, viewports, PDF (DIMENSION: 16)
+OK   sheet 10: no norm / clause numbers in texts
+OK   sheet 10: all entities on declared layers
+OK   sheet 11: R2018, mm, frame, title block, viewports, PDF (DIMENSION: 9)
+OK   sheet 11: no norm / clause numbers in texts
+OK   sheet 11: all entities on declared layers
+OK   sheet 12: R2018, mm, frame, title block, viewports, PDF (DIMENSION: 0)
+OK   sheet 12: no norm / clause numbers in texts
+OK   sheet 12: all entities on declared layers
+OK   sheet 13: R2018, mm, frame, title block, viewports, PDF (DIMENSION: 0)
+OK   sheet 13: no norm / clause numbers in texts
+OK   sheet 13: all entities on declared layers
+OK   combined PDF has all sheets
+OK   sheet 1: 'предварительная оценка' mark present
+OK   sheet 2: 'предварительная оценка' mark present
+OK   sheet 3: 'предварительная оценка' mark present
+OK   sheet 4: 'предварительная оценка' mark present
+OK   sheet 5: 'предварительная оценка' mark present
+OK   sheet 6: 'предварительная оценка' mark present
+OK   sheet 7: 'предварительная оценка' mark present
+OK   sheet 8: 'предварительная оценка' mark present
+OK   sheet 9: 'предварительная оценка' mark present
+OK   sheet 10: 'предварительная оценка' mark present
+OK   sheet 11: 'предварительная оценка' mark present
+OK   sheet 12: 'предварительная оценка' mark present
+OK   sheet 13: 'предварительная оценка' mark present
+OK   sheet 1: geology note present
+OK   sheet 3: footing widths [600] dimensioned
+OK   sheet 3: footing marks ['ФЛ-1', 'ФЛ-4'] on the plan and in the table
+OK   sheet 3: axis spans dimensioned
+OK   sheet 4: footing widths [600, 800, 900] dimensioned
+OK   sheet 4: footing marks ['ФЛ-1', 'ФЛ-2', 'ФЛ-3', 'ФЛ-4'] on the plan and in the table
+OK   sheet 4: axis spans dimensioned
+OK   footing G-1 inside the plot 0..30000 x 0..20000
+OK   footing G-1: wall 380 sits on the 400 stem, stem on the footing
+OK   footing G-2 inside the plot 0..30000 x 0..20000
+OK   footing G-2: wall 380 sits on the 400 stem, stem on the footing
+OK   footing G-3 inside the plot 0..30000 x 0..20000
+OK   footing G-3: wall 380 sits on the 400 stem, stem on the footing
+OK   footing G-4 inside the plot 0..30000 x 0..20000
+OK   footing G-4: wall 380 sits on the 400 stem, stem on the footing
+OK   footing G-А inside the plot 0..30000 x 0..20000
+OK   footing G-А: wall 380 sits on the 400 stem, stem on the footing
+OK   footing G-Б inside the plot 0..30000 x 0..20000
+OK   footing G-Б: wall 380 sits on the 400 stem, stem on the footing
+OK   footing G-В inside the plot 0..30000 x 0..20000
+OK   footing G-В: wall 380 sits on the 400 stem, stem on the footing
+OK   footing H-1д inside the plot 0..30000 x 0..20000
+OK   footing H-1д: wall 380 sits on the 400 stem, stem on the footing
+OK   footing H-2д inside the plot 0..30000 x 0..20000
+OK   footing H-2д: wall 380 sits on the 400 stem, stem on the footing
+OK   footing H-Ад inside the plot 0..30000 x 0..20000
+OK   footing H-Ад: wall 380 sits on the 400 stem, stem on the footing
+OK   footing H-Бд inside the plot 0..30000 x 0..20000
+OK   footing H-Бд: wall 380 sits on the 400 stem, stem on the footing
+OK   footing H-Вд inside the plot 0..30000 x 0..20000
+OK   footing H-Вд: wall 380 sits on the 400 stem, stem on the footing
+OK   footing H-Гд inside the plot 0..30000 x 0..20000
+OK   footing H-Гд: wall 380 sits on the 400 stem, stem on the footing
+OK   sheet 6: 30 slab marks drawn
+OK   G: slabs do not overlap
+OK   G: slabs inside the building outline
+OK   G: slabs + monolithic strips cover all rooms
+OK   G: slab bearing >= 120 mm
+OK   sheet 7: 12 slab marks drawn
+OK   H: slabs do not overlap
+OK   H: slabs inside the building outline
+OK   H: slabs + monolithic strips cover all rooms
+OK   H: slab bearing >= 120 mm
+OK   every opening in a 380 wall has a lintel
+OK   sheet 8: lintel marks drawn
+OK   sheet 9: all lintel marks in the schedule
+OK   sheet 8: cores drawn
+OK   checks.json: no failed checks
+OK   checks.json: every numeric check has >= 3 % reserve
+OK   calc.json: footings equal the model
+OK   sheet 13: all checks listed
+OK   sheet 2: all strips listed
+RESULT: CLEAN
