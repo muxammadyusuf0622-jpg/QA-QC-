@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461391.135613426
+2461391.1405208334
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461391.135613426
+2461391.1405208334
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{15706698-E745-42C6-A5E7-9446801BC830}
+{6E9B1ED9-CB43-442B-B788-81280CD9EEF0}
   9
 $VERSIONGUID
   2
-{6DA9C9A8-7E4C-4FBB-9A1A-1AC148BBD1A6}
+{0055D865-65A3-49BA-BF1B-CE9B212A79C6}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -5653,7 +5653,7 @@ AcDbText
  40
 1.9
   1
-12,75
+12,96
   7
 GOST
  41
@@ -5693,7 +5693,7 @@ AcDbText
  40
 1.9
   1
-31,40
+31,61
   7
 GOST
  41
@@ -6757,7 +6757,7 @@ AcDbText
  40
 1.9
   1
-48,52
+48,73
   7
 GOST
  41
@@ -6797,7 +6797,7 @@ AcDbText
  40
 1.9
   1
-130,23
+130,44
   7
 GOST
  41
@@ -6941,7 +6941,7 @@ AcDbText
  40
 1.9
   1
-5,43
+5,50
   7
 GOST
  41
@@ -6981,7 +6981,7 @@ AcDbText
  40
 1.9
   1
-13,72
+13,79
   7
 GOST
  41
@@ -7729,7 +7729,7 @@ AcDbText
  40
 1.9
   1
-451
+454
   7
 GOST
  41
@@ -7769,7 +7769,7 @@ AcDbText
  40
 1.9
   1
-1170
+1173
   7
 GOST
  41
@@ -8465,7 +8465,7 @@ AcDbText
  40
 1.9
   1
-1763
+1765
   7
 GOST
  41
@@ -8505,7 +8505,7 @@ AcDbText
  40
 1.9
   1
-4778
+4780
   7
 GOST
  41
@@ -13519,7 +13519,7 @@ AcDbText
  40
 1.6
   1
-Стойка Ст4 (на поперечных стенах)
+Стойка Ст4 (оси Бд, Вд и у фронтонов)
   7
 GOST
  41
@@ -19569,7 +19569,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-16T03:15:17.782322+00:00
+1.4.5 @ 2026-12-16T03:22:21.462593+00:00
   0
 DICTIONARYVAR
   5
@@ -19581,7 +19581,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-16T03:15:17.793032+00:00
+1.4.5 @ 2026-12-16T03:22:21.473414+00:00
   0
 ENDSEC
   0

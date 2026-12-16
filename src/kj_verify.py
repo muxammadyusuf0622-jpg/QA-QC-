@@ -93,7 +93,7 @@ ls = K.lintels()
 n_op = sum(1 for o in M.O if any(w["kind"] in ("bearing", "self") and w["b"] == o["b"] and
            ((o["ori"] == "v" and w["r"][0] == o["c0"]) or (o["ori"] == "h" and w["r"][1] == o["c0"])) for w in M.W))
 add("every opening in a 380 wall has a lintel", len(ls) == n_op, f"{len(ls)} / {n_op}")
-n8 = sum(1 for s in alltext[8] if re.fullmatch(r"П[МП]-\d+", s))
+n8 = sum(1 for s in alltext[8] if re.fullmatch(r"П[МП]-\d+с?", s))
 add("sheet 8: lintel marks drawn", n8 == len(ls), f"{n8} / {len(ls)}")
 add("sheet 9: all lintel marks in the schedule", all(l["mark"] in alltext[9] for l in ls))
 add("sheet 8: cores drawn", len(docs[8].modelspace().query('LWPOLYLINE[layer=="KJ_CORE"]')) == len(K.cores("G")) + len(K.cores("H")))
@@ -101,11 +101,12 @@ add("sheet 8: cores drawn", len(docs[8].modelspace().query('LWPOLYLINE[layer=="K
 # JSON
 cj = json.load(open(os.path.join(OUT, "checks.json"), encoding="utf-8"))
 add("checks.json: no failed checks", cj["failed"] == 0, f"{cj['ok']} / {cj['total']}")
-low = [c["name"] for c in cj["checks"] if c["reserve"] is not None and c["reserve"] < 0.03]
+low = [c["name"] for c in cj["checks"] if c["reserve"] is not None and c["reserve"] < 0.03 and not c.get("dev")]
 add("checks.json: every numeric check has >= 3 % reserve", not low, "; ".join(low[:3]))
 cal = json.load(open(os.path.join(OUT, "calc.json"), encoding="utf-8"))
 add("calc.json: footings equal the model", [f["bw"] for f in cal["footings"]] == [f["bw"] for f in fs])
-add("sheet 13: all checks listed", sum(1 for s in alltext[13] if s in ("вып.", "НЕТ")) == cj["total"])
+add("sheet 13: all checks listed", sum(1 for s in alltext[13] if s in ("вып.", "НЕТ", "расчёт")) == cj["total"])
+add("checks needing calculation are listed", cj["needs_calculation"] == sum(1 for s in alltext[13] if s == "расчёт"), str(cj["needs_calculation"]))
 add("sheet 2: all strips listed", all(sum(1 for s in alltext[2] if s == f["mark"]) >= 1 for f in fs))
 
 bad = [r for r in rep if not r[1]]

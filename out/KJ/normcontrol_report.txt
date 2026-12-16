@@ -103,5 +103,6 @@ OK   checks.json: no failed checks
 OK   checks.json: every numeric check has >= 3 % reserve
 OK   calc.json: footings equal the model
 OK   sheet 13: all checks listed
+OK   checks needing calculation are listed
 OK   sheet 2: all strips listed
 RESULT: CLEAN

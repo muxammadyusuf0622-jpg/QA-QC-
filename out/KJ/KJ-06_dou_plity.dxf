@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461391.1355555556
+2461391.140451389
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461391.1355555556
+2461391.140451389
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{C4FB5984-EE4F-46B3-AEB9-0A71B0CAEDEB}
+{F145BFBA-9679-457E-B1F4-CA8B64884A8A}
   9
 $VERSIONGUID
   2
-{2B55BB72-D6ED-41ED-8B3E-5A62BFF85704}
+{B3D22AC9-2ADD-49C4-BB5B-9849A378D0AC}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -17577,7 +17577,7 @@ AcDbText
  40
 1.9
   1
-1,20
+1,05
   7
 GOST
  41
@@ -17617,7 +17617,7 @@ AcDbText
  40
 1.9
   1
-2,4
+2,1
   7
 GOST
  41
@@ -17843,7 +17843,7 @@ AcDbText
  40
 1.9
   1
-1,50
+1,30
   7
 GOST
  41
@@ -17883,7 +17883,7 @@ AcDbText
  40
 1.9
   1
-12,0
+10,4
   7
 GOST
  41
@@ -18109,7 +18109,7 @@ AcDbText
  40
 1.9
   1
-1,60
+1,40
   7
 GOST
  41
@@ -18149,7 +18149,7 @@ AcDbText
  40
 1.9
   1
-3,2
+2,8
   7
 GOST
  41
@@ -18375,7 +18375,7 @@ AcDbText
  40
 1.9
   1
-2,00
+1,75
   7
 GOST
  41
@@ -18415,7 +18415,7 @@ AcDbText
  40
 1.9
   1
-16,0
+14,0
   7
 GOST
  41
@@ -18641,7 +18641,7 @@ AcDbText
  40
 1.9
   1
-2,75
+2,40
   7
 GOST
  41
@@ -18681,7 +18681,7 @@ AcDbText
  40
 1.9
   1
-5,5
+4,8
   7
 GOST
  41
@@ -18907,7 +18907,7 @@ AcDbText
  40
 1.9
   1
-3,40
+3,00
   7
 GOST
  41
@@ -18947,7 +18947,7 @@ AcDbText
  40
 1.9
   1
-27,2
+24,0
   7
 GOST
  41
@@ -19213,7 +19213,7 @@ AcDbText
  40
 1.9
   1
-66,3
+58,1
   7
 GOST
  41
@@ -19563,7 +19563,7 @@ AcDbText
  40
 1.8
   1
-стены осей А, Б, В плиты не заводятся; у стены оси Б — монолитные участки УМ-1 шириной 230
+стены осей А, Б, В плиты не заводятся; у стен осей Б и В (в конце каждой захватки) —
   7
 GOST
  41
@@ -19601,7 +19601,7 @@ AcDbText
  40
 1.8
   1
-мм.
+монолитные участки УМ-1 шириной 230 мм.
   7
 GOST
  41
@@ -20965,7 +20965,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-16T03:15:12.202471+00:00
+1.4.5 @ 2026-12-16T03:22:15.691775+00:00
   0
 DICTIONARYVAR
   5
@@ -20977,7 +20977,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-16T03:15:12.219920+00:00
+1.4.5 @ 2026-12-16T03:22:15.707492+00:00
   0
 ENDSEC
   0

@@ -13,4 +13,4 @@ if __name__ == "__main__":
     kj_s3.write_json()
     import kj_model as K
     cs = K.checks()
-    print("checks:", len(cs), "ok:", sum(c["ok"] for c in cs), "FAIL:", sum(not c["ok"] for c in cs))
+    print("checks:", len(cs), "ok:", sum(c["ok"] and not c.get("dev") for c in cs), "needs calculation:", sum(bool(c.get("dev")) for c in cs), "FAIL:", sum(not c["ok"] for c in cs))

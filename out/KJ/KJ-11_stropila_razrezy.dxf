@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461391.1356018516
+2461391.1405092594
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461391.1356018516
+2461391.1405092594
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{678C1220-36FB-48D7-81B5-94905E45161C}
+{44040ECF-CFEF-436E-8293-62A155189A0C}
   9
 $VERSIONGUID
   2
-{023FC280-2ADD-41CC-BCE3-057B94F341F7}
+{CF7FFE95-BCEE-472F-9A77-B9919E850F8D}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -9177,7 +9177,7 @@ AcDbText
  40
 150.0
   1
-ДОУ. Разрез А-А (поперёк конька)
+ДОУ. Разрез 4-4 (поперёк конька)
   7
 GOST
  41
@@ -11181,7 +11181,7 @@ AcDbText
  40
 150.0
   1
-Дом. Разрез Б-Б (поперёк конька)
+Дом. Разрез 5-5 (поперёк конька)
   7
 GOST
  41
@@ -13425,7 +13425,7 @@ AR_TEXT
 100
 AcDbText
  10
-13500.0
+12900.0
  20
 -12730.0
  30
@@ -13433,7 +13433,7 @@ AcDbText
  40
 150.0
   1
-Дом. Разрез В-В (вдоль конька, по прогону П3)
+Дом. Разрез 6-6 (вдоль конька)
   7
 GOST
  41
@@ -13441,7 +13441,7 @@ GOST
  72
 1
  11
-13500.0
+12900.0
  21
 -12730.0
  31
@@ -16585,7 +16585,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-16T03:15:16.785991+00:00
+1.4.5 @ 2026-12-16T03:22:20.458809+00:00
   0
 DICTIONARYVAR
   5
@@ -16597,7 +16597,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-16T03:15:16.803134+00:00
+1.4.5 @ 2026-12-16T03:22:20.470553+00:00
   0
 ENDSEC
   0

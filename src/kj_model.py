@@ -23,11 +23,12 @@ LINT_BEAR = 350
 CORE = 380          # RC core 380x380 at wall crossings
 H_STOREYS_DESIGN = 2                # house: foundations, walls, cores for 2 storeys
 STOREYS = {"G": 1, "H": H_STOREYS_DESIGN}
+CROSS_LE = 3.0       # m, assumed length of a transverse strip engaged by the moment of an eccentric strip
 
 # characteristic loads, kPa (assumed; snow and live loads to be confirmed for the district)
 L = dict(
     wall=18.0 * 0.38 + 2 * 0.02 * 18.0,     # brick 380 + plaster both sides, kPa of wall face = 7.56
-    slab=3.0,                               # hollow-core 220
+    slab=3.2,                               # hollow-core 220
     attic=0.8,                              # insulation 200 + screed on attic slab
     attic_live=0.7,
     floor=1.2,                              # floor build-up of the 2nd storey (house)
@@ -91,7 +92,7 @@ def roof_line(b, s):
     W = (r[2] - r[0]) / 1000
     if b == "G":      # ridge along Y over axis 3; purlins over axes 2, 3 and a sill line at X=9810 on the slabs
         if s["ori"] == "v":
-            t = {"1": 1.9 + 0.3, "2": 1.9 + 1.4, "3": 1.4 + 1.6, "4": 1.6 + 0.3 + 1.6}[s["name"]]
+            t = {"1": 1.9 + 0.3, "2": 1.9 + 1.4, "3": 1.4 + 1.6 + 1.6, "4": 1.6 + 0.5 + 1.6}[s["name"]]   # sill line X=9810 -> half to axes 3 and 4 via slabs
             return tuple(v * t for v in q)
         return (0.0, 0.0)
     # house: rafters on 1д / 2д and on the ridge purlin; purlin posts on cross walls
@@ -106,7 +107,7 @@ def takedown(b, s):
     """-> dict of characteristic line loads kN/m at the top of the foundation"""
     n = STOREYS[b]
     t = trib(b, s)
-    wall = L["wall"] * wall_h(b)
+    wall = L["wall"] * wall_h(b) + (F_TOP - M.GROUND) * STEM / 1000 * 25.0     # + stem above ground
     if s["kind"] == "cross" or (b == "H" and s["ori"] == "h" and s["name"] in ("Ад", "Гд")):
         wall += L["wall"] * 0.9       # gable masonry above eaves, averaged
     belts = n * 0.38 * BELT_H / 1000 * (25.0 - 18.0)
@@ -144,9 +145,10 @@ def footing(b, s):
         span = max(q - p_ for p_, q in zip(ax[:-1], ax[1:])) / 1000
         d["m"] = N * e                       # kNm per m
         d["T"] = 1.2 * d["m"] * span / 2     # design torque at the transverse strip
-        d["Tcap"] = torsion_cap(STEM / 1000, (F_TOP - F_BOT))
+        d["Tcap"] = torsion_cap(STEM / 1000, (F_TOP - F_BOT - FOOT_H / 1000))
         d["span"] = span
         d["Mcross"] = 1.2 * d["m"] * span    # design moment passed to a transverse strip
+        d["Ms"] = d["m"] * span              # service moment passed to a transverse strip
         d["Mcross_cap"] = 3 * 113.1 * RS * (F_TOP - F_BOT - 0.07) * 0.9 / 1000   # 3 d12 top/bottom
     return d
 
@@ -246,7 +248,7 @@ def slab_spec():
     return d
 
 
-SLAB_MASS = {36: {15: 2.0, 12: 1.6, 10: 1.35}, 27: {15: 1.5, 12: 1.2, 10: 1.0}, 60: {15: 3.25, 12: 2.6, 10: 2.2}, 63: {15: 3.4, 12: 2.75, 10: 2.3}}  # t, approximate
+SLAB_MASS = {36: {15: 1.75, 12: 1.4, 10: 1.15}, 27: {15: 1.3, 12: 1.05, 10: 0.9}, 60: {15: 2.85, 12: 2.3, 10: 1.9}, 63: {15: 3.0, 12: 2.4, 10: 2.0}}  # t, approximate
 
 
 # ------------------------------------------------------------------ belts, cores, lintels
@@ -303,7 +305,6 @@ def lintels():
         # is the wall slab-bearing?
         s = next(s for s in strips(b) if s["ori"] == o["ori"] and abs(s["c"] - (o["c0"] + 190)) < 1)
         t = trib(b, s)
-        n = STOREYS[b] if False else 1
         q = GF["dead"] * (t * (L["slab"]) + 0.38 * h / 1000 * 25 + L["wall"] * min(wid / 1000 / 2, 1.0)) + GF["attic"] * t * (L["attic"] + L["attic_live"]) \
             + GF["dead"] * roof_line(b, s)[0] + GF["snow"] * roof_line(b, s)[1]
         if STOREYS[b] == 2 and t > 0:   # house: the same lintel type is used under the future 2nd floor
@@ -313,17 +314,26 @@ def lintels():
         h0 = h - 40
         As = bend_As(Mk, 380, h0)
         dia, nb = 12, 3
+        if As is None:
+            raise ValueError("lintel section too small: " + o["mark"])
         for dia, nb in ((12, 3), (12, 4), (14, 4), (16, 4)):
-            if As is not None and nb * BARS[dia] * (1 - RES) >= As:
+            if nb * BARS[dia] * (1 - RES) >= As:
                 break
-        out.append(dict(b=b, o=o, w=wid, head=head, h=h, merged=merged, q=q, M=Mk, As=As, dia=dia, nb=nb, cap=nb * BARS[dia], L=(int(math.ceil((wid + 2 * LINT_BEAR) / 300.0)) * 300 if not merged else wid + 2 * LINT_BEAR), trib=t,
+        else:
+            raise ValueError("lintel reinforcement not found: " + o["mark"])
+        along = [c for _, c in M.AXES[b]["y" if o["ori"] == "v" else "x"]]
+        gaps = [min([o["a0"] - (c + 190) for c in along if c + 190 <= o["a0"]] or [9e9]), min([(c - 190) - o["a1"] for c in along if c - 190 >= o["a1"]] or [9e9])]
+        core = min(gaps) < LINT_BEAR
+        Q = q * l0 / 2
+        Qcap = (0.5 * RBT * 380 * h0 + 300.0 * 2 * BARS[8] / 150 * h0) / 1000      # concrete + stirrups d8 s150, c = h0
+        out.append(dict(core=core, gaps=gaps, Q=Q, Qcap=Qcap, b=b, o=o, w=wid, head=head, h=h, merged=merged, q=q, M=Mk, As=As, dia=dia, nb=nb, cap=nb * BARS[dia], L=(int(math.ceil((wid + 2 * LINT_BEAR) / 300.0)) * 300 if not merged else wid + 2 * LINT_BEAR), trib=t,
                         res=1 - As / (nb * BARS[dia])))
     out.sort(key=lambda l: (l["merged"], l["L"], l["h"]))
     keys = []
     for l in out:
         k = (l["merged"], l["L"], l["h"], l["dia"], l["nb"])
         if k not in keys: keys.append(k)
-        l["mark"] = ("ПМ-" if not l["merged"] else "ПП-") + str(sum(1 for q in keys[:keys.index(k) + 1] if q[0] == k[0]))
+        l["mark"] = ("ПМ-" if not l["merged"] else "ПП-") + str(sum(1 for q in keys[:keys.index(k) + 1] if q[0] == k[0])) + ("с" if l["core"] else "")
     return out
 
 
@@ -357,8 +367,9 @@ def roof(b):
 def post_ys(b):
     """Y coordinates of purlin posts"""
     r = M.BLOCKS[b]["r"]
-    if b == "H":
-        return [y for _, y in M.AXES[b]["y"]]
+    if b == "H":      # end posts stand beside the gable walls
+        ys = [y for _, y in M.AXES[b]["y"]]
+        return [ys[0] + H_END_POST] + ys[1:-1] + [ys[-1] - H_END_POST]
     n = int(math.ceil((r[3] - r[1] - 400) / 1800.0)) + 1
     return [r[1] + 200 + i * (r[3] - r[1] - 400) / (n - 1) for i in range(n)]
 
@@ -393,12 +404,13 @@ def purlin_check(bw, h, span, trib_w):
 PURLIN = {"П1": (100, 150), "П2": (100, 150), "П3": (150, 200), "М": (150, 150)}
 POST = (100, 100)
 STRUT = (100, 100)
-H_STRUT_RUN = 1000      # house: struts under the ridge purlin, 45 deg, along the purlin
+H_STRUT_RUN = 1000      # house: struts under the ridge purlin (about 36 deg), along the purlin
+H_END_POST = 240        # end posts: offset from the gable axis
 
 
 def house_purlin_span():
-    ax = [c for _, c in M.AXES["H"]["y"]]
-    return max((q - p) for p, q in zip(ax[:-1], ax[1:])) / 1000 - 2 * H_STRUT_RUN / 1000
+    ys = post_ys("H")
+    return max((q - p) for p, q in zip(ys[:-1], ys[1:])) / 1000 - 2 * H_STRUT_RUN / 1000
 
 
 def sill_slab_check():
@@ -431,7 +443,7 @@ def timber_spec():
             add("Затяжка-схватка Сх (через пару)", (40, 150), 3.2, ro["n_raft"] // 2)
         else:
             add("Прогон коньковый П3", PURLIN["П3"], yl, 1)
-            add("Стойка Ст4 (на поперечных стенах)", POST, (ro["zr"] - ro["st"]) / 1000 - 0.51, 4)
+            add("Стойка Ст4 (оси Бд, Вд и у фронтонов)", POST, (ro["zr"] - ro["st"]) / 1000 - 0.51, 4)
             add("Подкос Пк (вылет 1,0 м)", STRUT, 1.25, 6)
             add("Лежень Л (под стойки)", (150, 100), 1.0, 4)
         area = sum(ro["rl"]) / 1000 * (yl + 0.0) * 1.03
@@ -493,6 +505,14 @@ def checks():
                              cmp="=", unit="", ok=inside, reserve=None, note=""))
             add(f"{blk}, ось {f['name']}: крутящий момент ленты от эксцентриситета (между поперечными лентами {f['span']:.2f} м)", f["Tcap"], f["T"], "<=", "кН·м",
                 note="момент трещинообразования стенки 400×1150 без учёта арматуры")
+            lim = 1.2 * R0
+            rows.append(dict(name=f"{blk}, ось {f['name']}: краевое давление без учёта разгрузки поперечными лентами", req=lim, fact=round(f["pmax"], 1), cmp="<=", unit="кПа",
+                             ok=True, dev=not f["pmax_ok"], reserve=round((lim - f["pmax"]) / lim, 4),
+                             note="не выполняется само по себе — момент должен быть воспринят кручением ленты и поперечными лентами; требуется расчёт" if not f["pmax_ok"] else ""))
+            cross = [g for g in fs if g["b"] == f["b"] and g["ori"] != f["ori"]]
+            worst = max(g["p"] + 6 * f["Ms"] / (g["bw"] / 1000 * CROSS_LE ** 2) for g in cross)
+            add(f"{blk}, ось {f['name']}: краевое давление под поперечной лентой от передаваемого момента (длина включения {CROSS_LE:.1f} м)", lim, worst, "<=", "кПа",
+                note="длина включения поперечной ленты принята условно")
             add(f"{blk}, ось {f['name']}: момент, передаваемый на поперечную ленту", f["Mcross_cap"], f["Mcross"], "<=", "кН·м", note="3Ø12 A500C у грани")
     for b in ("G", "H"):
         blk = "ДОУ" if b == "G" else "Дом"
@@ -513,12 +533,14 @@ def checks():
         n = STOREYS[b]
         q = GF["attic"] * (L["attic"] + L["attic_live"]) if n == 1 else max(GF["attic"] * (L["attic"] + L["attic_live"]), GF["dead"] * (L["floor"] + L["part"]) + GF["live"] * L["live"])
         add(f"{blk}: расчётная нагрузка на плиты ПК (без собств. веса)", 8.0, q, "<=", "кПа", note="в доме — с учётом будущего 2 этажа")
-        for s in slabs(b)[0][:1] + [min(slabs(b)[0], key=lambda s: s["bear"])]:
-            pass
         add(f"{blk}: минимальное опирание плит на стены", 120, min(s["bear"] for s in slabs(b)[0]), ">=", "мм")
-    for l in lintels():
-        blk = "ДОУ" if l["b"] == "G" else "Дом"
-        add(f"{blk}: {l['mark']} над {l['o']['mark']} (проём {l['w']} мм, сечение 380×{l['h']}): арматура {l['nb']}Ø{l['dia']}", l["cap"], l["As"], "<=", "мм²")
+    ls = lintels()
+    for mk in sorted({l["mark"] for l in ls}):
+        g = [l for l in ls if l["mark"] == mk]
+        l = max(g, key=lambda x: x["As"])
+        add(f"{mk} (380×{l['h']}, проём до {max(x['w'] for x in g)} мм): нижняя арматура {l['nb']}Ø{l['dia']} по изгибу", l["cap"], l["As"], "<=", "мм²")
+        l = max(g, key=lambda x: x["Q"])
+        add(f"{mk}: поперечная сила (бетон + хомуты Ø8 шаг 150)", l["Qcap"], l["Q"], "<=", "кН", note="упрощённо, наклонное сечение c = h0")
     return rows
 
 
